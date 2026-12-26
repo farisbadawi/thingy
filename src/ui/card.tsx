@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Bookmark, BookmarkCheck, Check, Copy } from 'lucide-react'
-import type { Dict, Word } from '../data'
+import { Check, Copy, Plus } from 'lucide-react'
+import { HOMONYMS, bare, type Dict, type Word } from '../data'
 import { copy, store, tick, useStore } from '../lib'
 
 /** Bolds the word inside its own example sentence. */
@@ -47,23 +47,25 @@ export function CopyBtn({ text, label = 'Copy', k }: { text: string; label?: str
     </button>
   )
 }
+/** Collects sentences, so several requests can go to an agent in one message. */
 export function KeepBtn({ w }: { w: Word }) {
   const on = useStore((s) => s.kept.includes(w.key))
   return (
-    <button type="button" className="btn" aria-pressed={on} onClick={() => (tick(), store.set({ kept: on ? store.get().kept.filter((k) => k !== w.key) : [...store.get().kept, w.key] }))}>
-      {on ? <BookmarkCheck size={16} aria-hidden /> : <Bookmark size={16} aria-hidden />}
-      {on ? 'Saved' : 'Save'}
+    <button type="button" className="btn keep" aria-pressed={on} onClick={() => (tick(), store.set({ kept: on ? store.get().kept.filter((k) => k !== w.key) : [...store.get().kept, w.key] }))}>
+      {on ? <Check size={16} aria-hidden /> : <Plus size={16} aria-hidden />}
+      {on ? 'In my list' : 'Add to my list'}
     </button>
   )
 }
 export function WordCard({ w, d, onOpen }: { w: Word; d: Dict; onOpen: (w: Word) => void }) {
   const mix = d.mix[w.key]
+  const twins = d.twins(w)
   return (
     <article className="card" key={w.key}>
       <h2>{w.name}</h2>
       <p className="means">{w.means}</p>
       <div className="say">
-        <h3>Tell your agent</h3>
+        <h3>Say this to your agent</h3>
         <blockquote>
           <Say w={w} />
         </blockquote>
@@ -72,10 +74,14 @@ export function WordCard({ w, d, onOpen }: { w: Word; d: Dict; onOpen: (w: Word)
           <KeepBtn w={w} />
         </div>
       </div>
-      {w.aka.length > 0 && (
-        <div className="aka">
-          <h3>What people call it</h3>
-          <p>{w.aka.slice(0, 5).join(', ')}</p>
+      {w.also.length > 0 && (
+        <div className="also">
+          <h3>Decide these too, or it will guess</h3>
+          <ul>
+            {w.also.map((a) => (
+              <li key={a}>{a[0].toUpperCase() + a.slice(1)}</li>
+            ))}
+          </ul>
         </div>
       )}
       {mix && (
@@ -89,6 +95,27 @@ export function WordCard({ w, d, onOpen }: { w: Word; d: Dict; onOpen: (w: Word)
               {why}
             </p>
           ))}
+        </div>
+      )}
+      {twins.length > 0 && (
+        <div className="mix">
+          <h3>{HOMONYMS.has(bare(w.name)) ? 'The same word means something else here' : 'You can also see it here'}</h3>
+          <p>
+            {twins.map((o, i) => (
+              <span key={o.key}>
+                {i > 0 && ', '}
+                <button type="button" onClick={() => onOpen(o)}>
+                  {o.board.title}
+                </button>
+              </span>
+            ))}
+          </p>
+        </div>
+      )}
+      {w.aka.length > 0 && (
+        <div className="aka">
+          <h3>What people call it when they do not know</h3>
+          <p>{w.aka.slice(0, 5).join(', ')}</p>
         </div>
       )}
     </article>

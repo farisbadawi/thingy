@@ -30,7 +30,7 @@ export default function Words() {
       <header>
         <h1>All words</h1>
         <p>
-          {d.all.length} words in plain English, A to Z.
+          {d.names.toLocaleString('en')} words in plain English, A to Z.
         </p>
       </header>
       <div className="filters">
@@ -47,7 +47,7 @@ export default function Words() {
           ))}
         </select>
         <button type="button" className="btn" aria-pressed={mine} onClick={() => setMine(!mine)}>
-          Saved{kept.length ? ` (${kept.length})` : ''}
+          My list{kept.length ? ` (${kept.length})` : ''}
         </button>
         <span role="status">{count} shown</span>
       </div>
@@ -76,7 +76,7 @@ export default function Words() {
           </ul>
         </section>
       ))}
-      {!count && <p className="nothing">{mine && !kept.length ? 'Nothing saved yet. Press Save on any word and it shows up here.' : 'No match. Try describing what it looks like or what it does.'}</p>}
+      {!count && <p className="nothing">{mine && !kept.length ? 'Your list is empty. Press “Add to my list” on any word and it shows up here.' : 'No match. Try describing what it looks like or what it does.'}</p>}
     </main>
   )
 }

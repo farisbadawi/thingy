@@ -1,35 +1,57 @@
-import { useSyncExternalStore } from 'react'
-import { flushSync } from 'react-dom'
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore, useTransition } from 'react'
 
 /* ---------- Address bar ---------- */
 const read = () => location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent)
 let route = typeof location === 'undefined' ? [''] : read()
 const subs = new Set<() => void>()
-const tell = () => subs.forEach((f) => f())
+/** The word of the part that was just pressed inside a scene, and whether it was a real control such as a button. */
+export const tap: { id: string | null; ctl: boolean } = { id: null, ctl: false }
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
-if (typeof window !== 'undefined')
+/** Each page in the browser history gets a number, so Back and Forward return to the exact place you left. */
+let visit = 0
+let last = 0
+const places: Record<number, number> = {}
+if (typeof window !== 'undefined') {
+  history.scrollRestoration = 'manual'
+  visit = last = history.state?.n ?? 0
+  history.replaceState({ n: visit }, '')
+  window.addEventListener('scroll', () => (places[visit] = window.scrollY), { passive: true })
   window.addEventListener('hashchange', () => {
-    const next = read()
-    const same = next[0] === route[0] && next[1] === route[1]
-    const go = () => {
-      route = next
-      flushSync(tell)
-      if (!same) window.scrollTo(0, 0)
+    if (history.state?.n === undefined) {
+      last = Math.max(last, visit) + 1
+      delete places[last]
+      history.replaceState({ n: last }, '')
     }
-    if (same || !document.startViewTransition || calm()) go()
-    else document.startViewTransition(go)
+    visit = history.state.n
+    route = read()
+    subs.forEach((f) => f())
   })
-export const useRoute = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => route)
+}
+/** The current address. The old page stays on screen until the new one is ready, so there is never a blank moment. */
+export function useRoute(): [string[], boolean] {
+  const [at, set] = useState(route)
+  const [busy, start] = useTransition()
+  useEffect(() => {
+    const f = () => start(() => set(route))
+    subs.add(f)
+    return () => void subs.delete(f)
+  }, [])
+  const page = at[0] + '/' + (at[0] === 'b' ? (at[1] ?? '') : '')
+  useLayoutEffect(() => {
+    window.scrollTo({ top: places[visit] ?? 0, behavior: 'instant' })
+  }, [page])
+  return [at, busy]
+}
 export const go = (path: string) => void (location.hash = '#/' + path)
 /** Keeps the address in step with the open word without adding a page to the Back button. */
 export const mark = (path: string) => {
-  history.replaceState(null, '', '#/' + path)
+  history.replaceState(history.state, '', '#/' + path)
   route = read()
 }
 
 /* ---------- What you have seen, saved and learned. Lives in this browser only. ---------- */
-export type Saved = { seen: Record<string, 1>; kept: string[]; box: Record<string, number>; theme?: 'light' | 'dark'; sound?: boolean; best?: number }
+export type Saved = { seen: Record<string, 1>; kept: string[]; box: Record<string, number>; theme?: 'light' | 'dark'; sound?: boolean; best?: number; known?: 1 }
 const KEY = 'thingy:v1'
 const load = (): Saved => {
   try {

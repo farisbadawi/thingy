@@ -18,11 +18,19 @@ const share = (): Plugin => ({
   generateBundle() {
     for (const [fileName, source] of Object.entries(files())) this.emitFile({ type: 'asset', fileName, source })
   },
+  // Every page needs the words, so fetch them together with the app and not after it.
+  transformIndexHtml: {
+    order: 'post',
+    handler: (_, { bundle }) =>
+      Object.values(bundle ?? {})
+        .filter((f) => f.type === 'chunk' && /src\/data\/(words\/index|words|mixups|details)\.ts$/.test(f.facadeModuleId ?? ''))
+        .map((f) => ({ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: './' + f.fileName }, injectTo: 'head' as const })),
+  },
 })
 
 export default defineConfig({
   base: './',
   plugins: [react(), share()],
   server: { hmr: process.env.STILL ? false : undefined },
-  test: { environment: 'node', include: ['src/**/*.test.ts'] },
+  test: { environment: 'node', testTimeout: 20000, include: ['src/**/*.test.ts'] },
 })

@@ -16,13 +16,27 @@ const open = async (w) => {
 const practice = async (w) => {
   const p = await open(w)
   await p.goto(base + '#/practice')
+  let last = ''
   while (Date.now() < end) {
-    if (await p.locator('.finish').count()) await p.locator('.finish .btn.main').click()
-    const q = p.locator('.quizgrid:visible')
-    await p.waitForSelector('.quizgrid:visible .scene *', { state: 'attached', timeout: 5000 })
-    if ((await q.getAttribute('data-kind')) === 'point') await p.evaluate(() => document.querySelector('.pane [data-w]').dispatchEvent(new MouseEvent('click', { bubbles: true })))
-    else await p.locator('.q ol button').nth(answers % 4).click()
-    await p.locator('.why .btn').click({ timeout: 5000 })
+    // Like a person, wait until the next question is really on screen. The old one stays up while the new one loads.
+    const now = await p
+      .waitForFunction((last) => {
+        if (document.querySelector('.finish')) return { done: true }
+        const q = [...document.querySelectorAll('.quizgrid')].find((e) => e.checkVisibility())
+        const text = q?.querySelector('.q')?.textContent
+        return q && text !== last && !q.querySelector('.why .btn')?.checkVisibility() && q.querySelector('.scene *') ? { kind: q.dataset.kind, text } : null
+      }, last, { timeout: 15000 })
+      .then((h) => h.jsonValue())
+    if (now.done) {
+      await p.evaluate(() => document.querySelector('.finish .btn.main')?.click())
+      await p.waitForSelector('.finish', { state: 'detached', timeout: 15000 })
+      last = ''
+      continue
+    }
+    if (now.kind === 'point') await p.evaluate(() => [...document.querySelectorAll('.pane [data-w]')].find((e) => e.checkVisibility()).dispatchEvent(new MouseEvent('click', { bubbles: true })))
+    else await p.locator('.quizgrid:visible .q ol button').nth(answers % 4).click({ timeout: 10000 })
+    last = await p.locator('.quizgrid:visible .q').textContent()
+    await p.locator('.why .btn:visible').click({ timeout: 10000 })
     answers++
   }
 }

@@ -69,6 +69,7 @@ export function index(all: Word[]): Index {
       score += top ** 2 * 14
       if (said >= 0) ((score += r.said[said] === whole ? 45 : 14), (via = r.word.aka[said]), (top = 1))
       if (r.full === whole) score += 60
+      else if (q.length === 1 && slips.get(last)?.includes(r.full)) score += 30
       else if (r.full.startsWith(whole)) score += 22 - Math.min(12, r.full.length - whole.length)
       hits.push({ word: r.word, score, via: top > 0.45 ? via : undefined })
     }

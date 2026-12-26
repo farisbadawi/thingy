@@ -1,6 +1,7 @@
 import { build } from './index'
 import { FIELDS } from './fields'
 import pairs from './mixups'
+import details from './details'
 import text, { mixes } from './words'
 
 const mixups = pairs + mixes
@@ -8,8 +9,8 @@ const mixups = pairs + mixes
 const SITE = 'https://farisbadawi.github.io/thingy'
 /** The dictionary as files that agents and other tools can read. Made at build time from the same source as the site. */
 export function files() {
-  const d = build(text, mixups)
-  const json = FIELDS.map((f) => ({ field: f.name, boards: f.boards.map((b) => ({ id: b.id, title: b.title, words: (d.on[b.id] ?? []).map((w) => ({ id: w.id, name: w.name, means: w.means, say: w.say, alsoCalled: w.aka, url: `${SITE}/#/b/${w.key}` })) })) }))
+  const d = build(text, mixups, details)
+  const json = FIELDS.map((f) => ({ field: f.name, boards: f.boards.map((b) => ({ id: b.id, title: b.title, words: (d.on[b.id] ?? []).map((w) => ({ id: w.id, name: w.name, means: w.means, say: w.say, alsoCalled: w.aka, decide: w.also, url: `${SITE}/#/b/${w.key}` })) })) }))
   // One line per word, so a text search returns the whole entry.
   const md = [
     '# Thingy: the real names of things in software',

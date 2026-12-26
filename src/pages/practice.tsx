@@ -1,10 +1,10 @@
-import { Suspense, use, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, startTransition, use, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Check, X } from 'lucide-react'
-import { words, type Dict, type Word } from '../data'
+import { bare, words, type Dict, type Word } from '../data'
 import { FIELDS } from '../data/fields'
 import { terms } from '../data/search'
 import { calm, store, tick, useStore } from '../lib'
-import { fetchScene, sceneOf } from '../scenes'
+import { fetchScene, roomOf, sceneOf } from '../scenes'
 import { Stage } from '../ui/stage'
 import { grade, shuffle } from './board'
 
@@ -30,7 +30,7 @@ function deal(d: Dict, field: string): Card[] {
   return shuffle(out).map((w, i) => {
     const alike = (d.mix[w.key] ?? []).map(([o]) => o)
     const near = shuffle(d.on[w.board.id].filter((o) => o !== w && !alike.includes(o)))
-    const others = [...new Map([...alike, ...near].filter((o) => o.name !== w.name).map((o) => [o.name, o])).values()].slice(0, 3)
+    const others = [...new Map([...alike, ...near].filter((o) => bare(o.name) !== bare(w.name)).map((o) => [bare(o.name), o])).values()].slice(0, 3)
     return { w, kind: kinds[i % kinds.length], options: shuffle([w, ...others]) }
   })
 }
@@ -56,7 +56,7 @@ export default function Practice() {
   const [log, setLog] = useState<{ w: Word; ok: boolean }[]>([])
   const best = useStore((s) => s.best ?? 0)
   const learned = useStore((s) => Object.values(s.box).filter((n) => n >= 3).length)
-  const start = (f = field) => (setField(f), setCards(deal(d, f)), setI(0), setLog([]))
+  const start = (f = field) => (setField(f), startTransition(() => (setCards(deal(d, f)), setI(0), setLog([]))))
   const card = cards[i]
   // Fetch this round's pictures up front, so Next never shows a gap.
   useEffect(() => void new Set(cards.map((c) => c.w.board)).forEach((b) => fetchScene(b).catch(() => {})), [cards])
@@ -88,7 +88,7 @@ export default function Practice() {
       </div>
       {card ? (
         <Suspense fallback={<div className="wait" />}>
-          <Question key={i + card.w.key} card={card} d={d} onAnswer={answered} onNext={() => setI(i + 1)} last={i === cards.length - 1} />
+          <Question key={i + card.w.key} card={card} d={d} onAnswer={answered} onNext={() => startTransition(() => setI(i + 1))} last={i === cards.length - 1} />
         </Suspense>
       ) : (
         <section className="finish">
@@ -134,7 +134,6 @@ function Question({ card, d, onAnswer, onNext, last }: { card: Card; d: Dict; on
   const list = d.on[w.board.id]
   const names = useMemo(() => Object.fromEntries(list.map((x) => [x.id, x.id === w.id && !got && kind === 'name' ? '?' : x.name])), [list, w, got, kind])
   const ok = got === w
-  const from = useRef<string[]>([])
   const box = useRef<HTMLDivElement>(null)
   const pick = useCallback(
     (o: Word) => {
@@ -225,20 +224,8 @@ function Question({ card, d, onAnswer, onNext, last }: { card: Card; d: Dict; on
       <div
         className="pane"
         ref={box}
-        onClickCapture={(e) => {
-          const up: string[] = []
-          for (let el = (e.target as Element).closest<HTMLElement>('[data-w]'); el; el = el.parentElement?.closest<HTMLElement>('[data-w]') ?? null) up.push(el.dataset.w!)
-          from.current = up
-        }}
       >
-        <Stage
-          names={names}
-          sel={show ? w.id : null}
-          onSel={() => {}}
-          pinned
-          className={show ? 'only' : ''}
-          quiz={show ? undefined : { pick: (id) => kind === 'point' && pick(from.current.includes(w.id) ? w : (list.find((x) => x.id === id) ?? w)), right: null, wrong: null }}
-        >
+        <Stage room={roomOf(w.board)} names={names} sel={show ? w.id : null} locked={kind !== 'point'} quiz={show ? undefined : { pick: (ids) => pick(ids.includes(w.id) ? w : (list.find((x) => x.id === ids[0]) ?? w)) }}>
           <Scene sel={show || tried ? w.id : null} />
         </Stage>
       </div>

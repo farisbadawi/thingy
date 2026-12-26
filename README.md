@@ -1,6 +1,6 @@
 # Thingy
 
-**Stop calling it "the thingy".** A visual dictionary of 977 software words. Point at any part of a live scene and get its real name, what it means in plain English, and a sentence to tell your AI agent.
+**Stop calling it "the thingy".** A visual dictionary of more than 1,900 software words. Click any part of a live scene and get its real name, what it means in plain English, and a sentence to tell your AI agent.
 
 **[Open Thingy](https://farisbadawi.github.io/thingy/)**
 
@@ -8,9 +8,11 @@
 
 ## What is in it
 
-- **Boards.** 78 working scenes, from buttons and spacing to databases, security, games, 3D and AI agents. Nothing is a picture: you can press it, drag it, break it and fix it.
+- **Boards.** 158 working scenes, from buttons and spacing to databases, security, games, sound, robots and AI. Nothing is a picture: you can press it, drag it, break it and fix it.
 - **Describe it.** Press `/` and say it badly. "The dark part behind the popup" finds *scrim*.
-- **Fix my prompt.** Paste a vague request. The vague parts light up and you choose what you mean.
+- **Write a prompt.** 64 short prompts for common jobs. Tap the colored parts to make them yours. Each one shows roughly how many tokens it costs. Or paste your own, and the vague parts light up.
+- **Fix a problem.** Paste an error, or say what is wrong. You get what it means, the usual causes, and what to tell your agent.
+- **Which one?** 36 short guides for choices such as modal or drawer, REST or GraphQL, subscription or one time.
 - **Practice.** Ten quick questions a round. The ones you miss come back sooner.
 - **For agents.** [`words.md`](https://farisbadawi.github.io/thingy/words.md) and [`words.json`](https://farisbadawi.github.io/thingy/words.json) hold the whole dictionary, and there is a small [skill](https://farisbadawi.github.io/thingy/skill/SKILL.md) for Claude Code.
 
@@ -21,8 +23,10 @@ It runs entirely in your browser. No account, no tracking, and your progress sta
 ```sh
 npm install
 npm run dev     # http://localhost:5188
-npm test        # words, search and the prompt fixer
+npm test        # words, search, prompts and problems
 npm run check   # opens every board in Chrome at two sizes (needs the dev server)
+node scripts/taps.mjs            # presses every toggle, and checks that picking a word never undoes it
+node scripts/still.mjs --write   # after changing a scene: measures the space it needs, so it never jumps
 npm run build
 ```
 
@@ -31,10 +35,12 @@ npm run build
 Words live in `src/data/words/`, one line each:
 
 ```
-id | Name | What it means. | A sentence for an agent. | what people call it; another way to say it
+id | Name | What it means. | A sentence for an agent. | what people call it; another way to say it | what else to decide; second thing
 ```
 
-Put `data-w="id"` on the matching part of the scene in `src/scenes/`, and the ring, label, search, quiz and exports follow. `npm test` tells you if anything is missing.
+The last part is optional. Put `data-w="id"` on the matching part of the scene in `src/scenes/`, and the outline, name tag, search, quiz and exports follow. `npm test` tells you if anything is missing.
+
+Prompts are in `src/data/recipes.ts`, problems in `src/data/broken.ts`, guides in `src/data/choices.ts`. All three are plain text with the format explained at the top.
 
 ## Built with
 

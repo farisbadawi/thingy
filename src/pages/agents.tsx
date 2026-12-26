@@ -38,7 +38,7 @@ export default function Agents() {
         <h2>A cheat sheet to paste</h2>
         <p>Pick a set of words and copy them with their meanings.</p>
         <select value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Which words">
-          <option value="saved">My saved words ({kept.length})</option>
+          <option value="saved">My list ({kept.length})</option>
           {FIELDS.map((f) => (
             <optgroup key={f.id} label={f.name}>
               <option value={f.id}>All of {f.name}</option>
@@ -56,7 +56,7 @@ export default function Agents() {
             <CopyBtn text={text} label={`Copy ${list.length} words`} />
           </>
         ) : (
-          <p className="nothing">Nothing saved yet. Press Save on any word, or pick a subject above.</p>
+          <p className="nothing">Your list is empty. Press “Add to my list” on any word, or pick a subject above.</p>
         )}
       </section>
       <section>

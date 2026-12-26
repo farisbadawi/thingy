@@ -36,6 +36,8 @@
 .flow > .wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .wires path { fill: none; stroke: var(--line2); stroke-width: 2.5; stroke-linecap: round; pointer-events: stroke; }
 .wires path.dash { stroke-dasharray: 2 8; }
+.wires path[data-hot] { stroke: var(--c); }
+.wires path.reach { stroke: transparent; stroke-width: 22; }
 .wirelabel { position: absolute; translate: -50% -50%; padding: 2px 8px; border-radius: 6px; background: var(--stage); font: 500 13px/1.4 var(--mono); color: var(--ink2); white-space: nowrap; pointer-events: none; }
 .packet { position: absolute; left: 0; top: 0; width: 16px; height: 16px; border-radius: 5px; background: var(--c); opacity: 0; offset-rotate: 0deg; box-shadow: 0 4px 12px -2px var(--c); z-index: 1; pointer-events: none; }
 .node { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 98px; min-height: 80px; padding: 12px 14px; border-radius: 14px; background: var(--s1); box-shadow: 0 0 0 1px var(--line), var(--lift); text-align: center; transition: box-shadow 220ms, background 220ms, opacity 220ms; }
@@ -109,6 +111,9 @@ button.chip[aria-pressed='true'] { background: color-mix(in oklab, var(--c) 18%,
 @keyframes goright { from { left: 0; opacity: 0; } 12%, 88% { opacity: 1; } to { left: calc(100% - 14px); opacity: 0; } }
 @keyframes goleft { from { left: calc(100% - 14px); opacity: 0; } 12%, 88% { opacity: 1; } to { left: 0; opacity: 0; } }
 @keyframes leaf { from { offset-distance: 0%; } to { offset-distance: 100%; } }
-
-/* Practice shows one ring only, so the picture gives nothing away. */
-.stage.only .ring:not(.on) { visibility: hidden; }
+.codegrid { display: grid; grid-template-columns: auto repeat(7, minmax(0, 1fr)); gap: 6px 4px; align-items: center; }
+.codegrid > :not(button) { grid-column: 1; }
+@container stage (max-width: 520px) {
+  .codegrid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .codegrid > :not(button) { grid-column: 1 / -1; }
+}

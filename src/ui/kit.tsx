@@ -1,7 +1,7 @@
 // Building blocks for scenes. Scenes mark a part with data-w="word-id"; the stage does the rest.
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { calm } from '../lib'
+import { calm, tap } from '../lib'
 
 export type SceneProps = { sel: string | null }
 type Div = HTMLAttributes<HTMLDivElement> & { 'data-w'?: string; 'data-at'?: string; 'data-n'?: string }
@@ -192,7 +192,14 @@ export function Flow({ links, trip, run = 0, onStep, onDone, speed = 520, childr
       <svg className="wires" aria-hidden>
         {links.map(([f, t, w, , dash]) => {
           const p = paths[f + '>' + t]
-          return p && <path key={f + t} d={p.d} data-w={w} data-at="c" className={dash ? 'dash' : ''} />
+          return (
+            p && (
+              <g key={f + t}>
+                <path d={p.d} data-w={w} data-at="c" className={dash ? 'dash' : ''} />
+                {w && <path d={p.d} data-w={w} data-at="c" className="reach" />}
+              </g>
+            )
+          )
         })}
       </svg>
       {children}
@@ -250,9 +257,13 @@ export function useFlash(ms = 1200): [boolean, () => void] {
   return [on, () => (set(true), clearTimeout(t.current), (t.current = window.setTimeout(() => set(false), ms)))]
 }
 
-/** Runs the matching action when a word is picked, so its part becomes visible. */
-export function useWhen(sel: string | null, map: Record<string, () => void>) {
+/**
+ * Runs the matching action when a word is picked, so its part becomes visible.
+ * Pressing a button in the scene also picks its word, but there the button has already done its job, so this stays out of the way.
+ * With `listOnly` it stays out of the way for every press in the scene.
+ */
+export function useWhen(sel: string | null, map: Record<string, () => void>, listOnly = false) {
   useEffect(() => {
-    if (sel) map[sel]?.()
+    if (sel && !(tap.id === sel && (tap.ctl || listOnly))) map[sel]?.()
   }, [sel]) // eslint-disable-line react-hooks/exhaustive-deps
 }

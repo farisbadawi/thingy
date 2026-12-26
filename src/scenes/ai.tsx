@@ -265,7 +265,7 @@ function Prompt({ sel }: SceneProps) {
           <Row j="space-between" style={{ alignSelf: 'stretch', fontSize: 14 }}>
             <Tx b>What you get back</Tx> <Tx m>{on.length} of 7</Tx>
           </Row>
-          <Col p={h('contextp') ? '20px 18px' : 12} g={air ? 14 : 8} style={{ width: h('contextp') ? 196 : '100%', minHeight: 266, flex: 'none', borderRadius: h('contextp') ? 24 : 4, background: 'var(--s1)', boxShadow: h('contextp') ? '0 0 0 5px #17191d, var(--lift)' : '0 0 0 1px var(--line2)', transition: 'all 420ms var(--out)', fontSize: h('rolep') ? 15.5 : 12 }}>
+          <Col p={h('contextp') ? '15px 18px' : 12} g={air ? 10 : 7} style={{ width: h('contextp') ? 196 : '100%', minHeight: 266, flex: 'none', borderRadius: h('contextp') ? 24 : 4, background: 'var(--s1)', boxShadow: h('contextp') ? '0 0 0 5px #17191d, var(--lift)' : '0 0 0 1px var(--line2)', transition: 'all 420ms var(--out)', fontSize: h('rolep') ? 15.5 : 12 }}>
             {!h('taskp') ? (
               <Tx m s={15} style={{ margin: 'auto', textAlign: 'center' }}>
                 What would you like me to do?

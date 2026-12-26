@@ -3,7 +3,7 @@ import { Check, RotateCcw, Search } from 'lucide-react'
 import { words } from '../data'
 import { fit, inspect, type Choice, type Part } from '../data/fix'
 import { store, tick } from '../lib'
-import { CopyBtn } from '../ui/card'
+import { CopyBtn } from './card'
 
 const TRY = [
   'Make the page look nicer and add some animations. The popup is weird on my phone.',
@@ -16,7 +16,8 @@ const EXTRA = ['Change only what I asked for. Keep the rest as it is.', 'Tell me
 /** Kept while the site is open, so looking up a word never loses your text. */
 let draft: { text: string; picked: Record<string, Choice>; extra: string[] } = { text: TRY[0], picked: {}, extra: [] }
 
-export default function Fix({ onFind }: { onFind: () => void }) {
+/** Paste a rough request. The vague parts light up, and each one gets exact replacements. */
+export function Mine({ onFind }: { onFind: () => void }) {
   const d = use(words())
   const [text, setText] = useState(draft.text)
   const [picked, setPicked] = useState(draft.picked)
@@ -48,15 +49,10 @@ export default function Fix({ onFind }: { onFind: () => void }) {
   const load = (t: string) => (setText(t), setPicked({}), setOpen(null))
   const done = vague.length > 0 && !left.length
   return (
-    <main className="page fixpage">
-      <header>
-        <h1>Fix my prompt</h1>
-        <p>Paste what you would tell your agent. The vague parts light up, and you choose what you really mean.</p>
-      </header>
-      <div className="fixgrid">
-        <section>
-          <label className="yours">
-            <h2>What you wrote</h2>
+    <section className="better mine" style={{ '--c': at?.choices?.[0].word?.board.field.color ?? '#2563eb', '--ci': at?.choices?.[0].word?.board.field.ink ?? '#fff' } as never}>
+      <h2>Sharpen my own prompt</h2>
+      <p className="lead">Paste it here. The vague parts light up, and you pick what you really mean.</p>
+          <label className="yours" aria-label="What you wrote">
             <textarea ref={area} rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="Make it look nicer and fix the thing at the top" spellCheck={false} />
           </label>
           <div className="samples">
@@ -67,10 +63,8 @@ export default function Fix({ onFind }: { onFind: () => void }) {
               </button>
             ))}
           </div>
-        </section>
-        <section className="better" style={{ '--c': at?.choices?.[0].word?.board.field.color ?? '#2563eb', '--ci': at?.choices?.[0].word?.board.field.ink ?? '#fff' } as never}>
           <div className="sheet">
-            <h2>What your agent should read</h2>
+            <h3>What your agent should read</h3>
             <p className="out">
               {parts.map((p, i) => {
                 if (!p.choices) return <span key={i}>{p.text}</span>
@@ -127,7 +121,7 @@ export default function Fix({ onFind }: { onFind: () => void }) {
             </div>
           )}
           <div className="extras">
-            <h3>Sentences that almost always help</h3>
+            <h3>Add a sentence that almost always helps</h3>
             {EXTRA.map((e) => (
               <label key={e}>
                 <input type="checkbox" checked={extra.includes(e)} onChange={() => (tick(), setExtra(extra.includes(e) ? extra.filter((x) => x !== e) : [...extra, e]))} />
@@ -136,8 +130,6 @@ export default function Fix({ onFind }: { onFind: () => void }) {
             ))}
             <a href="#/agents">Or teach your agent these words once</a>
           </div>
-        </section>
-      </div>
-    </main>
+    </section>
   )
 }

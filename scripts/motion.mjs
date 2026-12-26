@@ -11,7 +11,7 @@ const watch = `(() => {
   new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__ls.push({ v: +e.value.toFixed(4), t: Math.round(e.startTime), who: [...new Set((e.sources || []).map((s) => s.node && s.node.nodeType === 1 ? s.node.tagName.toLowerCase() + '.' + (s.node.getAttribute('class') || '').split(' ')[0] : '#text'))].slice(0, 4).join(' ') }))).observe({ type: 'layout-shift', buffered: true })
   const loop = (t) => { const d = t - last; last = t
     const q = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)] }
-    window.__f.push({ t: Math.round(t), d: Math.round(d), stage: q('.stage'), halo: q('.halo'), tape: q('.tape'), side: q('.side .card h2'), n: document.querySelector('.side .card h2, .line p')?.textContent }); requestAnimationFrame(loop) }
+    window.__f.push({ t: Math.round(t), d: Math.round(d), stage: q('.stage'), mark: q('.mark.on'), side: q('.side .card h2'), n: document.querySelector('.side .card h2, .demo h2, .line p')?.textContent }); requestAnimationFrame(loop) }
   requestAnimationFrame(loop)
 })()`
 const run = async (name, hash, act, w = 1440, h = 900) => {

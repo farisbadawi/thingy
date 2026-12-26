@@ -58,7 +58,7 @@ micro | Tiny reactions | Small movements that make an interface feel alive. | Ho
 scroll | Scroll effects | What happens while the page moves. | Scroll inside the window.
 loaders | Waiting animations | Ways to say "hold on" without annoying anyone. | Start the load and compare them.
 kinetic | Moving text | Named effects for words that arrive, change or count. | Play each line.
-hover | Cursor and hover effects | What happens when the pointer gets close. | Move your pointer over each tile.
+hover | Cursor and hover effects | What happens when the pointer gets close. | Move your pointer over each tile, or press it on a phone.
 between | Going from one screen to the next | How a new screen takes over from the old one. | Open the photo with each kind of change.
 timing | Timing things together | Why ten moving things can feel calm or chaotic. | Move the bars on the timeline and play it.
 `),
@@ -122,7 +122,7 @@ permissions | Who can do what | Being signed in is not the same as being allowed
 attacks | How apps get hacked | The words for each hole, and for closing it. | Try each attack with the defence off, then on.
 secrets | Locks and keys | Encryption, hashing and why they are not the same. | Type a message and lock it.
 privacy | Privacy and consent | What you owe people whose data you hold. | Answer the cookie question, then ask to be deleted.
-bots | Keeping bots out | Telling people from scripts. | Send the bots in and turn on the defences.
+bots | Keeping bots out | Telling people from scripts. | Send the bots in and turn on the defenses.
 `),
   field('ship', 'Shipping and running', '#facc15', `
 deploy | From code to live | The road a change takes to reach real people. | Ship it, then roll it back.
@@ -206,12 +206,13 @@ export const boardOf = Object.fromEntries(BOARDS.map((b) => [b.id, b])) as Recor
 
 /** "What are you making?" Each answer is a route through the boards, in the order they help most. */
 export const PATHS: { id: string; name: string; boards: string[] }[] = [
-  { id: 'start', name: 'Not sure yet', boards: ['page', 'buttons', 'spacing', 'overlays', 'states', 'program', 'request', 'tables', 'git', 'prompt', 'agents', 'deploy'] },
-  { id: 'website', name: 'A website', boards: ['page', 'nav', 'buttons', 'spacing', 'type', 'color', 'hierarchy', 'grid', 'forms', 'transitions', 'scroll', 'seo', 'access', 'speed', 'url', 'deploy'] },
-  { id: 'app', name: 'A phone app', boards: ['phone', 'gestures', 'buttons', 'overlays', 'states', 'cards', 'easing', 'micro', 'component', 'login', 'api', 'release'] },
-  { id: 'saas', name: 'A web app or SaaS', boards: ['component', 'forms', 'table', 'overlays', 'states', 'login', 'permissions', 'tables', 'api', 'backend', 'payments', 'testing', 'deploy', 'monitoring', 'growth'] },
-  { id: 'game', name: 'A game', boards: ['game', 'physics', 'world', 'mesh', 'easing', 'micro', 'depth', 'program', 'objects', 'algorithms', 'speed'] },
-  { id: 'ai', name: 'Something with AI', boards: ['llm', 'prompt', 'agents', 'rag', 'chat', 'api', 'live', 'backend', 'training', 'permissions'] },
-  { id: 'data', name: 'A dashboard', boards: ['charts', 'table', 'tables', 'query', 'pipeline', 'stores', 'grid', 'color', 'growth', 'states'] },
-  { id: 'gadget', name: 'A gadget', boards: ['circuit', 'network', 'program', 'errors', 'live', 'terminal', 'phone'] },
+  { id: 'start', name: 'Not sure yet', boards: ['page', 'buttons', 'spacing', 'overlays', 'states', 'program', 'request', 'tables', 'git', 'prompt', 'coding', 'deploy'] },
+  { id: 'website', name: 'A website', boards: ['page', 'landing', 'nav', 'buttons', 'spacing', 'type', 'color', 'hierarchy', 'layouts', 'styles', 'grid', 'media', 'wording', 'hover', 'seo', 'speed', 'dns', 'deploy'] },
+  { id: 'app', name: 'A phone app', boards: ['phone', 'gestures', 'onboarding', 'buttons', 'overlays', 'states', 'native', 'sensors', 'login', 'api', 'outside', 'release'] },
+  { id: 'saas', name: 'A web app or SaaS', boards: ['component', 'state', 'forms', 'table', 'dashboard', 'settings', 'login', 'permissions', 'tables', 'api', 'backend', 'jobs', 'email', 'payments', 'pricing', 'testing', 'deploy', 'monitoring'] },
+  { id: 'store', name: 'An online store', boards: ['store', 'search', 'landing', 'forms', 'payments', 'email', 'privacy', 'seo', 'speed', 'growth'] },
+  { id: 'game', name: 'A game', boards: ['game', 'engine', 'gameloop', 'physics', 'camera', 'levels', 'world', 'mesh', 'materials', 'audio', 'online', 'rewards'] },
+  { id: 'ai', name: 'Something with AI', boards: ['llm', 'prompt', 'tokens', 'chat', 'agents', 'rag', 'evals', 'voice', 'images', 'api', 'live', 'backend', 'training'] },
+  { id: 'data', name: 'A dashboard', boards: ['dashboard', 'charts', 'table', 'stats', 'sheets', 'tables', 'query', 'pipeline', 'stores', 'color', 'states'] },
+  { id: 'gadget', name: 'A gadget', boards: ['circuit', 'computer', 'bits', 'robotics', 'sensors', 'printing', 'network', 'program', 'live', 'terminal'] },
 ]

@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { build } from './index'
+import { HOMONYMS, bare, build } from './index'
 import { BOARDS, FIELDS, PATHS, boardOf } from './fields'
 import { fit, inspect, ruleCount, ruleKeys } from './fix'
 import pairs from './mixups'
+import details from './details'
 import vague from './vague'
 import text, { mixes } from './words'
 import { SHOP } from '../ui/shop'
 import { EXAMPLES } from '../ui/finder'
 
 const mixups = pairs + mixes
-const d = build(text, mixups)
+const d = build(text, mixups, details)
 const DASH = /[\u2013\u2014]| -- /
 
 describe('the words', () => {
@@ -33,6 +34,10 @@ describe('the words', () => {
       expect([w.name, w.means, w.say, ...w.aka, ...w.also].join(' '), w.key).not.toMatch(DASH)
       expect(w.means.length, w.key).toBeLessThan(150)
     }
+  })
+  it('every extra detail belongs to a real word', () => {
+    for (const l of details.trim().split('\n')) expect(d.by[l.split(' | ')[0]], l).toBeTruthy()
+    expect(details).not.toMatch(DASH)
   })
   it('the paths, the home scene and the mix-ups point at real things', () => {
     for (const p of PATHS) for (const b of p.boards) expect(boardOf[b], p.id + ' ' + b).toBeTruthy()
@@ -62,8 +67,13 @@ describe('search', () => {
   ]
   it.each(WANT)('%s', (q, key, n = 1) => expect(top(q, n)).toContain(key))
   it('finds every word by its own name', () => {
-    const lost = d.all.filter((w) => !d.find(w.name, 6).some((h) => h.word.name === w.name)).map((w) => w.key)
+    const lost = d.all.filter((w) => !d.find(w.name, 6).some((h) => bare(h.word.name) === bare(w.name))).map((w) => w.key)
     expect(lost).toEqual([])
+  })
+  it('shows one thing once, and every real double meaning', () => {
+    const rows = (q: string) => d.find(q, 8).map((h) => bare(h.word.name)).filter((n) => n === q)
+    for (const n of new Set(d.all.map((w) => bare(w.name)))) if (!HOMONYMS.has(n)) expect(rows(n).length, n).toBeLessThan(2)
+    for (const n of HOMONYMS) expect(d.all.filter((w) => bare(w.name) === n).length, n).toBeGreaterThan(1)
   })
   it('is quick', () => {
     const t = performance.now()
