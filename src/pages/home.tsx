@@ -174,7 +174,7 @@ function Wall() {
  * The building happens one at a time in the quiet moments between frames, the closest to the screen first.
  */
 const stills = new Map<string, HTMLElement>()
-const line = new Map<Element, () => void>()
+const line = new Map<Element, { b: Board; build: () => void }>()
 let going = 0
 const idle = typeof requestIdleCallback === 'function' ? (f: () => void) => void requestIdleCallback(f, { timeout: 120 }) : (f: () => void) => void requestAnimationFrame(() => setTimeout(f))
 const next = () => {
@@ -184,10 +184,12 @@ const next = () => {
     const r = e.getBoundingClientRect()
     return r.bottom < 0 ? -r.bottom * 3 : Math.max(0, r.top - window.innerHeight)
   }
-  const best = [...line].map(([e, build]) => [e, build, far(e)] as const).sort((a, b) => a[2] - b[2])[0]
-  if (!best) return void (going = 0)
-  line.delete(best[0])
-  best[1]()
+  const near = [...line].map(([e, x]) => ({ e, ...x, far: far(e) })).sort((a, b) => a.far - b.far)
+  if (!near[0]) return void (going = 0)
+  // Files come over the internet, so ask for the next dozen now and not when it is their turn.
+  near.slice(0, 12).forEach((x) => fetchScene(x.b).catch(() => {}))
+  line.delete(near[0].e)
+  near[0].build()
   going = window.setTimeout(next, 400)
 }
 /** A copy looks the same only if it also gets what is not written in the HTML: typed text, ticks, drawings and scroll positions. */
@@ -218,7 +220,7 @@ function Thumb({ b, d, n }: { b: Board; d: Dict; n?: number }) {
     if (old) return void el.replaceChildren(old)
     // The file first, then the picture: React holds back anything that still loads while it is being shown.
     // A transition is built in small slices that give way to scrolling.
-    line.set(el, () => void fetchScene(b).then(() => startTransition(() => setLive(true)), () => {}))
+    line.set(el, { b, build: () => void fetchScene(b).then(() => startTransition(() => setLive(true)), () => {}) })
     if (!going) ((going = 1), idle(next))
     return () => void line.delete(el)
   }, [b])
