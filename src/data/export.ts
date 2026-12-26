@@ -1,23 +1,25 @@
 import { build } from './index'
 import { FIELDS } from './fields'
-import mixups from './mixups'
-import text from './words'
+import pairs from './mixups'
+import text, { mixes } from './words'
+
+const mixups = pairs + mixes
 
 const SITE = 'https://farisbadawi.github.io/thingy'
 /** The dictionary as files that agents and other tools can read. Made at build time from the same source as the site. */
 export function files() {
   const d = build(text, mixups)
-  const json = FIELDS.map((f) => ({ field: f.name, boards: f.boards.map((b) => ({ id: b.id, title: b.title, words: d.on[b.id].map((w) => ({ id: w.id, name: w.name, means: w.means, say: w.say, alsoCalled: w.aka, url: `${SITE}/#/b/${w.key}` })) })) }))
+  const json = FIELDS.map((f) => ({ field: f.name, boards: f.boards.map((b) => ({ id: b.id, title: b.title, words: (d.on[b.id] ?? []).map((w) => ({ id: w.id, name: w.name, means: w.means, say: w.say, alsoCalled: w.aka, url: `${SITE}/#/b/${w.key}` })) })) }))
   // One line per word, so a text search returns the whole entry.
   const md = [
     '# Thingy: the real names of things in software',
     '',
     `${d.all.length} words. Each line: name | what it means | what people call it when they do not know the name | board`,
-    ...FIELDS.flatMap((f) => ['', `## ${f.name}`, '', ...f.boards.flatMap((b) => d.on[b.id].map((w) => `- ${w.name} | ${w.means} | ${w.aka.join('; ')} | ${b.title}`))]),
+    ...FIELDS.flatMap((f) => ['', `## ${f.name}`, '', ...f.boards.flatMap((b) => (d.on[b.id] ?? []).map((w) => `- ${w.name} | ${w.means} | ${w.aka.join('; ')} | ${b.title}`))]),
     '',
     '## Easy to mix up',
     '',
-    ...mixups.trim().split('\n').map((l) => {
+    ...mixups.trim().split('\n').filter((l) => l.trim()).map((l) => {
       const [a, b, why] = l.split(' | ')
       return `- ${d.by[a].name} or ${d.by[b].name} | ${why}`
     }),

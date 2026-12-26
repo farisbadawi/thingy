@@ -1,8 +1,8 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { BookOpen, Grid2x2, Moon, Search as Glass, Sun, Target, Volume2, VolumeX, Wand2 } from 'lucide-react'
 import { store, useRoute, useStore } from './lib'
-import { FIELDS } from './data/fields'
-import { fetchScenes } from './scenes'
+import { BOARDS } from './data/fields'
+import { fetchScene } from './scenes'
 import { Home } from './pages/home'
 import { Finder } from './ui/finder'
 
@@ -38,7 +38,7 @@ export function App() {
     // Fetch the other pages and scenes quietly once this one is ready, so every click after this is instant.
     const t = setTimeout(() => {
       Object.values(load).forEach((f) => f().catch(() => {}))
-      if (!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) FIELDS.forEach((f, i) => setTimeout(() => fetchScenes(f.id)?.catch(() => {}), i * 120))
+      if (!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) BOARDS.forEach((b, i) => setTimeout(() => fetchScene(b).catch(() => {}), i * 40))
     }, 1600)
     return () => (window.removeEventListener('keydown', key), clearTimeout(t))
   }, [])

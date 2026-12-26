@@ -4,7 +4,7 @@ import { words, type Dict, type Word } from '../data'
 import { FIELDS } from '../data/fields'
 import { terms } from '../data/search'
 import { calm, store, tick, useStore } from '../lib'
-import { fetchScenes, sceneOf } from '../scenes'
+import { fetchScene, sceneOf } from '../scenes'
 import { Stage } from '../ui/stage'
 import { grade, shuffle } from './board'
 
@@ -59,7 +59,7 @@ export default function Practice() {
   const start = (f = field) => (setField(f), setCards(deal(d, f)), setI(0), setLog([]))
   const card = cards[i]
   // Fetch this round's pictures up front, so Next never shows a gap.
-  useEffect(() => void new Set(cards.map((c) => c.w.board.field.id)).forEach((f) => fetchScenes(f)?.catch(() => {})), [cards])
+  useEffect(() => void new Set(cards.map((c) => c.w.board)).forEach((b) => fetchScene(b).catch(() => {})), [cards])
   const good = log.filter((x) => x.ok).length
   const answered = (ok: boolean) => {
     setLog([...log, { w: card.w, ok }])

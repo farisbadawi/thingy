@@ -16,7 +16,7 @@ await Promise.all(
   [[1440, 900], [390, 844]].map(async ([w, h]) => {
     const queue = [...ids]
     await Promise.all(
-      Array.from({ length: w > 500 ? 6 : 4 }, async () => {
+      Array.from({ length: Math.min(ids.length, +process.env.N || (w > 500 ? 6 : 4)) }, async () => {
         const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: process.env.THEME || 'light', reducedMotion: 'reduce' })
         const p = await ctx.newPage()
         let id

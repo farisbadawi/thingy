@@ -12,6 +12,14 @@ import play from './words/play'
 import ai from './words/ai'
 import team from './words/team'
 import wires from './words/wires'
+import a, { mix as mixa } from './words/more-a'
+import b, { mix as mixb } from './words/more-b'
+import c, { mix as mixc } from './words/more-c'
+import d, { mix as mixd } from './words/more-d'
+import e, { mix as mixe } from './words/more-e'
+import f, { mix as mixf } from './words/more-f'
+import g, { mix as mixg } from './words/more-g'
 
 /** Board id to its word lines. The line format is explained in ./index.ts */
-export default { ...ui, ...look, ...motion, ...code, ...tools, ...server, ...data, ...safe, ...ship, ...phone, ...play, ...ai, ...team, ...wires } as Record<string, string>
+export default { ...ui, ...look, ...motion, ...code, ...tools, ...server, ...data, ...safe, ...ship, ...phone, ...play, ...ai, ...team, ...wires, ...a, ...b, ...c, ...d, ...e, ...f, ...g } as Record<string, string>
+export const mixes = [mixa, mixb, mixc, mixd, mixe, mixf, mixg].join('\n')

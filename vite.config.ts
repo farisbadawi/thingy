@@ -23,5 +23,6 @@ const share = (): Plugin => ({
 export default defineConfig({
   base: './',
   plugins: [react(), share()],
+  server: { hmr: process.env.STILL ? false : undefined },
   test: { environment: 'node', include: ['src/**/*.test.ts'] },
 })
