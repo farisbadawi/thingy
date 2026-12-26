@@ -44,7 +44,7 @@ export default function Booking({ sel }: SceneProps) {
   const same = (a: [number, number] | null, b: [number, number]) => !!a && a[0] === b[0] && a[1] === b[1]
   const book = (s: [number, number]) => (setMine(s), setSlot(null), setNote(''))
   const week = () => setView('weekview')
-  useWhen(sel, { monthview: () => setView('monthview'), weekview: week, agenda: () => setView('agenda'), slot: week, availability: week, eventblk: week, recurring: week, buffer: week, allday: week, conflict: () => (week(), setFixed(false)), nowline: week, reminder: () => mine || book([1, 600]) }, true)
+  useWhen(sel, { monthview: () => setView('monthview'), weekview: week, agenda: () => setView('agenda'), slot: week, availability: week, eventblk: week, recurring: week, buffer: week, allday: week, conflict: () => (week(), setFixed(false)), nowline: week, reminder: () => mine || book([1, 600]) })
   const clash: Ev[] = [{ d: 2, from: 600, len: 45, t: 'Ana', lane: fixed ? undefined : 0 }, { d: 2, from: fixed ? 870 : 615, len: fixed ? 30 : 60, t: 'Vet', own: true, lane: fixed ? undefined : 1 }]
   const all: Ev[] = [...BASE, ...clash, ...(mine ? [{ d: mine[0], from: mine[1], len: 45, t: 'You' } as Ev] : [])]
   const box = (e: Ev) => {

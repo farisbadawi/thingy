@@ -1,7 +1,7 @@
 // Building blocks for scenes. Scenes mark a part with data-w="word-id"; the stage does the rest.
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { calm, tap } from '../lib'
+import { calm } from '../lib'
 
 export type SceneProps = { sel: string | null }
 type Div = HTMLAttributes<HTMLDivElement> & { 'data-w'?: string; 'data-at'?: string; 'data-n'?: string }
@@ -258,12 +258,11 @@ export function useFlash(ms = 1200): [boolean, () => void] {
 }
 
 /**
- * Runs the matching action when a word is picked, so its part becomes visible.
- * Pressing a button in the scene also picks its word, but there the button has already done its job, so this stays out of the way.
- * With `listOnly` it stays out of the way for every press in the scene.
+ * Runs the matching action when a word is picked from the list, so its part becomes visible.
+ * A word picked in the picture never gets here: it is visible already, and the picture must hold still.
  */
-export function useWhen(sel: string | null, map: Record<string, () => void>, listOnly = false) {
+export function useWhen(sel: string | null, map: Record<string, () => void>) {
   useEffect(() => {
-    if (sel && !(tap.id === sel && (tap.ctl || listOnly))) map[sel]?.()
+    if (sel) map[sel]?.()
   }, [sel]) // eslint-disable-line react-hooks/exhaustive-deps
 }

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { HOMONYMS, bare, build } from './index'
+import { HOMONYMS, bare, build, readSpots } from './index'
 import { BOARDS, FIELDS, PATHS, boardOf } from './fields'
 import { fit, inspect, ruleCount, ruleKeys } from './fix'
 import pairs from './mixups'
 import details from './details'
+import { PICKS } from './picks'
+import spotText from './spots'
 import vague from './vague'
 import text, { mixes } from './words'
 import { SHOP } from '../ui/shop'
@@ -100,4 +102,23 @@ describe('fix my prompt', () => {
     for (const t of ['Make it pop!  And the thing at the top is broken.', 'its slow', '', 'ok']) expect(inspect(t, d).map((p) => p.text).join('')).toBe(t)
   })
   it('keeps capitals', () => expect(fit('give it room', 'Make it pop')).toBe('Give it room'))
+})
+
+describe('what to look at', () => {
+  const spots = readSpots(spotText)
+  it('every word has one plain line, and every line belongs to a word', () => {
+    expect(d.all.filter((w) => !spots[w.board.id]?.[w.id]).map((w) => w.key)).toEqual([])
+    expect(Object.entries(spots).flatMap(([b, l]) => Object.keys(l).filter((id) => !d.by[b + '/' + id]).map((id) => b + '/' + id))).toEqual([])
+    for (const [b, l] of Object.entries(spots)) for (const [id, t] of Object.entries(l)) {
+      expect(t.length, b + '/' + id).toBeLessThan(125)
+      expect(t, b + '/' + id).toMatch(/[.?!]$/)
+      expect(t, b + '/' + id).not.toMatch(DASH)
+    }
+  })
+})
+
+describe('buttons that stand for a word', () => {
+  it('every one points at a real word on its own board', () => {
+    expect(Object.entries(PICKS).flatMap(([b, l]) => l.filter(([, id]) => !d.by[b + '/' + id]).map(([t, id]) => `${b} ${t} ${id}`))).toEqual([])
+  })
 })

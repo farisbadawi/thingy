@@ -1,18 +1,13 @@
-// The stage. Point at a part of the live scene and it is outlined and named. Click it and it stays, and its card opens.
+// The stage. It is either a picture to learn from or a thing to use, never both at once.
+// As a picture, a clear sheet lies on top: pointing names a part, clicking picks it, and nothing in the scene reacts.
+// Live, the sheet is gone and the scene works like the real thing, with no names in the way.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { calm, tap } from '../lib'
+import { calm } from '../lib'
 
-const CONTROL = 'button, input, select, textarea, label, a, [role=button], [role=switch], [role=slider], [draggable=true]'
-const area = (e: Element) => {
-  const r = e.getBoundingClientRect()
-  return r.width * r.height
-}
-/** The part under the pointer. A control that only sits inside a much bigger part is there to be used, so it names nothing. */
+/** The innermost named part around an element. */
 export function partAt(t: EventTarget | null, names: Record<string, string>): HTMLElement | null {
   let el = (t as Element | null)?.closest?.<HTMLElement>('[data-w]') ?? null
   while (el && !names[el.dataset.w!]) el = el.parentElement?.closest<HTMLElement>('[data-w]') ?? null
-  const ctl = (t as Element | null)?.closest?.(CONTROL)
-  if (el && ctl && el !== ctl && el.contains(ctl) && area(el) > area(ctl) * 5) return null
   return el
 }
 const seen = (e: Element) => e.checkVisibility?.({ opacityProperty: true, visibilityProperty: true } as CheckVisibilityOptions) ?? true
@@ -20,6 +15,85 @@ const clipsOf = (el: Element) => {
   const list: Element[] = []
   for (let q = el.parentElement; q && !q.classList.contains('scene'); q = q.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(q).overflow)) list.push(q)
   return list
+}
+
+/** What is left of a part after the scrolling boxes around it have cut it off. */
+const cut = (el: Element, clips: Element[]) => {
+  const r = el.getBoundingClientRect()
+  let [x0, y0, x1, y1] = [r.left, r.top, r.right, r.bottom]
+  for (const c of clips) {
+    const q = c.getBoundingClientRect()
+    ;[x0, y0, x1, y1] = [Math.max(x0, q.left), Math.max(y0, q.top), Math.min(x1, q.right), Math.min(y1, q.bottom)]
+  }
+  return { x0, y0, x1, y1, ok: x1 - x0 >= Math.min(4, r.width) && y1 - y0 >= Math.min(4, r.height) && r.width + r.height > 1 }
+}
+/** The parts a person can see and click right now. A part that is still fading in counts: it is about to be there. */
+export function shownParts(root: Element | null): Set<string> {
+  const out = new Set<string>()
+  root?.querySelectorAll<HTMLElement>('.scene [data-w]').forEach((e) => {
+    if (out.has(e.dataset.w!) || !e.checkVisibility({ visibilityProperty: true } as CheckVisibilityOptions)) return
+    for (let q: Element | null = e; q && !q.classList.contains('scene'); q = q.parentElement) if (getComputedStyle(q).opacity === '0' && !q.getAnimations().length) return
+    if (cut(e, clipsOf(e)).ok) out.add(e.dataset.w!)
+  })
+  return out
+}
+
+/** Parts that are hard to hit: thin lines, and outlines that let the pointer through. */
+function slim(e: HTMLElement | SVGElement, x: number, y: number): number {
+  const r = e.getBoundingClientRect()
+  const by = 9
+  if (x < r.left - by || x > r.right + by || y < r.top - by || y > r.bottom + by) return 0
+  const line = e instanceof SVGGeometryElement && ((e as unknown as HTMLElement).dataset.at === 'c' || getComputedStyle(e).fill === 'none' || Math.min(r.width, r.height) < 3)
+  if (!line && Math.min(r.width, r.height) > 12 && getComputedStyle(e).pointerEvents !== 'none') return 0
+  if (line) {
+    const [m, n] = [e.getScreenCTM(), e.getTotalLength()]
+    if (!m || !Array.from({ length: 41 }, (_, i) => e.getPointAtLength((n * i) / 40)).some((p) => Math.hypot(p.x * m.a + p.y * m.c + m.e - x, p.x * m.b + p.y * m.d + m.f - y) < Math.max(by, (n * Math.abs(m.a)) / 80))) return 0
+  }
+  return r.width * r.height + 1
+}
+const AROUND = [[-8, 0], [8, 0], [0, -8], [0, 8], [-6, -6], [6, -6], [-6, 6], [6, 6]]
+/**
+ * The parts at a spot. The first is the one a person means there.
+ * With `wide`, parts that were only just missed come after it, so a test can be kind about a few pixels.
+ */
+export function partsAt(scene: Element, names: Record<string, string>, x: number, y: number, wide = false): HTMLElement[] {
+  const under = (x: number, y: number) => partAt(document.elementsFromPoint(x, y).find((q) => scene.contains(q)) ?? null, names)
+  const top = under(x, y)
+  const all = [...scene.querySelectorAll<HTMLElement>('[data-w]')].filter((e) => names[e.dataset.w!])
+  const by = (size: (e: HTMLElement) => number) =>
+    all
+      .map((e) => [e, e === top ? 0 : size(e)] as const)
+      .filter(([e, n]) => n && seen(e) && cut(e, clipsOf(e)).ok)
+      .sort((a, b) => a[1] - b[1])
+      .map(([e]) => e)
+  const near = by((e) => slim(e, x, y))
+  // Nothing named right here, for example in the gap between two dots of one group: the smallest part around it is meant.
+  const inside = () => by((e) => (({ x0, y0, x1, y1 }) => (x >= x0 && x <= x1 && y >= y0 && y <= y1 ? (x1 - x0) * (y1 - y0) + 1 : 0))(cut(e, clipsOf(e))))[0]
+  const first = near.find((e) => !top || top.contains(e)) ?? top ?? inside()
+  return [...new Set([first, ...(wide ? [top, ...near, ...AROUND.map(([a, b]) => under(x + a, y + b))] : [])])].filter((e) => !!e)
+}
+const chain = (els: HTMLElement[]) => {
+  const ids: string[] = []
+  for (const one of els) for (let q: HTMLElement | null | undefined = one; q; q = q.parentElement?.closest<HTMLElement>('[data-w]')) ids.push(q.dataset.w!)
+  return ids
+}
+/** The parts you can answer with by clicking what you see. They are on screen, big enough, and nothing lies over them. */
+export function clickable(root: Element | null, names: Record<string, string>): Set<string> {
+  const out = new Set<string>()
+  const scene = root?.querySelector('.scene')
+  if (!scene) return out
+  for (const id of shownParts(root)) {
+    if (!names[id]) continue
+    for (const e of scene.querySelectorAll<HTMLElement>(`[data-w="${id}"]`)) {
+      const [r, { x0, y0, x1, y1, ok }] = [e.getBoundingClientRect(), cut(e, clipsOf(e))]
+      if (!ok || x1 - x0 < Math.min(24, r.width) || y1 - y0 < Math.min(24, r.height)) continue
+      const spots = [0.5, 0.2, 0.8].flatMap((a) => [0.5, 0.2, 0.8].map((b) => [x0 + (x1 - x0) * a, y0 + (y1 - y0) * b]))
+      // Below the fold of a phone nothing can be measured, and nothing speaks against it either.
+      const near = spots.filter(([x, y]) => x > 0 && y > 0 && x < innerWidth && y < innerHeight)
+      if (near.length < 2 || near.filter(([x, y]) => chain(partsAt(scene, names, x, y, true)).includes(id)).length > 1) out.add(id)
+    }
+  }
+  return out
 }
 
 export type StageProps = {
@@ -31,19 +105,30 @@ export type StageProps = {
   onPeek?: (id: string | null) => void
   /** Quiz mode outlines without naming, and reports what was clicked, innermost part first. */
   quiz?: { pick: (ids: string[]) => void; right?: string | null; wrong?: string | null }
+  /** The word a button without a part of its own stands for, such as a tab. Clicking it opens that word. */
+  meant?: (control: Element) => string | null
+  onMeant?: (id: string) => void
+  /** A click that hit nothing with a name, and whether it was on something you can press. */
+  onNone?: (control: boolean) => void
   /** The tallest this scene gets when you use it, at desktop and phone width. The space is kept free from the start. */
   room?: number[]
+  /** The scene works like the real thing. Nothing is named, and `onUse` tells which part was just used. */
+  live?: boolean
+  onUse?: (id: string) => void
   /** Pointing and clicking name nothing. For pictures that are only looked at. */
   locked?: boolean
   children: ReactNode
   className?: string
 }
 
-export function Stage({ names, sel, onSel, peek, onPeek, quiz, room, locked, children, className = '' }: StageProps) {
+export function Stage({ names, sel, onSel, peek, onPeek, quiz, meant, onMeant, onNone, room, live, onUse, locked, children, className = '' }: StageProps) {
   const wrap = useRef<HTMLDivElement>(null)
   const scene = useRef<HTMLDivElement>(null)
   const [over, setOver] = useState<string | null>(null)
   const hot = over ?? peek ?? null
+  const mine = useRef<string | null>(null)
+  const lit = useRef<HTMLElement | null>(null)
+  const [tab, setTab] = useState(false)
 
   // Centre the scene once. After that it only ever grows downwards, so nothing slides when its content changes.
   useLayoutEffect(() => {
@@ -83,7 +168,10 @@ export function Stage({ names, sel, onSel, peek, onPeek, quiz, room, locked, chi
 
   // Picked from the list: bring the part into view inside its own scrolling box, without moving the page.
   useEffect(() => {
-    if (!sel || quiz) return
+    // Picked in the picture: it is in view already, and the picture must hold still.
+    const own = mine.current === sel
+    mine.current = null
+    if (!sel || quiz || live || own) return
     const t = setTimeout(() => {
       const el = scene.current?.querySelector<HTMLElement>(`[data-w="${sel}"]`)
       if (!el) return
@@ -97,41 +185,97 @@ export function Stage({ names, sel, onSel, peek, onPeek, quiz, room, locked, chi
       }
     }, 30)
     return () => clearTimeout(t)
-  }, [sel, quiz])
-
-  // The scene has read the press by now, because children come first. The next pick may come from the list.
-  useEffect(() => void (tap.id = null), [sel])
+  }, [sel, quiz, live])
 
   const point = (id: string | null) => {
     setOver(id)
     onPeek?.(id)
   }
-  const marks: [string, string, string?][] = quiz
-    ? [...(over && over !== quiz.right && over !== quiz.wrong ? [[over, 'hover'] as [string, string]] : []), ...(quiz.wrong ? [[quiz.wrong, 'wrong', names[quiz.wrong]] as [string, string, string]] : []), ...(quiz.right ? [[quiz.right, 'right', names[quiz.right]] as [string, string, string]] : [])]
-    : [...(sel ? [[sel, 'on', names[sel]] as [string, string, string]] : []), ...(hot && hot !== sel ? [[hot, 'hover', names[hot]] as [string, string, string]] : [])]
+  const at = (e: { clientX: number; clientY: number }, wide = false) => (locked ? [] : partsAt(scene.current!, names, e.clientX, e.clientY, wide))
+  /** A button at this spot that no named part contains. */
+  const control = (e: { clientX: number; clientY: number }) => {
+    const q = document.elementsFromPoint(e.clientX, e.clientY).find((q) => scene.current?.contains(q)) ?? null
+    return partAt(q, names) ? null : (q?.closest<HTMLElement>('button, a, label, summary, input, [role=button]') ?? null)
+  }
+  const choose = (els: HTMLElement[], button: HTMLElement | null) => {
+    if (locked) return
+    const id = button && !quiz ? meant?.(button) : null
+    if (id) return onMeant?.(id)
+    if (!els.length || (button && !quiz)) return onNone?.(!!button)
+    if (quiz) return quiz.pick(chain(els))
+    mine.current = els[0].dataset.w!
+    onSel?.(mine.current)
+  }
+  useEffect(() => void (live && setOver(null)), [live])
+  // The sheet is in the way of inner scrolling boxes, so it passes the wheel on.
+  const sheet = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const s = sheet.current
+    if (!s) return
+    const wheel = (e: WheelEvent) => {
+      const by = e.deltaY
+      if (!by || e.ctrlKey) return
+      for (let q = document.elementsFromPoint(e.clientX, e.clientY).find((x) => scene.current?.contains(x)); q && q !== scene.current; q = q.parentElement ?? undefined) {
+        if (q.scrollHeight <= q.clientHeight + 1 || !/auto|scroll/.test(getComputedStyle(q).overflowY)) continue
+        if (by > 0 ? q.scrollTop + q.clientHeight >= q.scrollHeight - 1 : q.scrollTop <= 0) continue
+        e.preventDefault()
+        return void q.scrollBy({ top: by, behavior: 'instant' })
+      }
+    }
+    s.addEventListener('wheel', wheel, { passive: false })
+    return () => s.removeEventListener('wheel', wheel)
+  }, [live])
+
+  const marks: [string, string, string?][] = live
+    ? []
+    : quiz
+      ? [...(over && over !== quiz.right && over !== quiz.wrong ? [[over, 'hover'] as [string, string]] : []), ...(quiz.wrong ? [[quiz.wrong, 'wrong', names[quiz.wrong]] as [string, string, string]] : []), ...(quiz.right ? [[quiz.right, 'right', names[quiz.right]] as [string, string, string]] : [])]
+      : [...(sel ? [[sel, 'on', names[sel]] as [string, string, string]] : []), ...(hot && hot !== sel ? [[hot, 'hover', names[hot]] as [string, string, string]] : [])]
 
   return (
-    <div
-      ref={wrap}
-      className={`stage ${quiz ? 'quiz ' : ''}${className}`}
-      onPointerOver={(e) => !locked && e.pointerType === 'mouse' && point(partAt(e.target, names)?.dataset.w ?? null)}
-      onPointerLeave={() => point(null)}
-      onClick={(e) => {
-        const el = locked ? null : partAt(e.target, names)
-        if (!el) return
-        if (!quiz) {
-          const id = el.dataset.w!
-          if (id !== sel) (tap.id = id), (tap.ctl = !!(e.target as Element).closest(CONTROL))
-          return onSel?.(id)
-        }
-        const up: string[] = []
-        for (let q: HTMLElement | null | undefined = el; q; q = q.parentElement?.closest<HTMLElement>('[data-w]')) up.push(q.dataset.w!)
-        quiz.pick(up)
-      }}
-    >
-      <div className="scene" ref={scene}>
+    <div ref={wrap} className={`stage ${quiz ? 'quiz ' : ''}${live ? 'live-on ' : ''}${className}`}>
+      <div
+        className="scene"
+        ref={scene}
+        onClickCapture={(e) => {
+          if (live) {
+            const id = partAt(e.target, names)?.dataset.w
+            return id && onUse?.(id)
+          }
+          // Only the keyboard gets here, because the sheet catches the pointer.
+          e.preventDefault()
+          e.stopPropagation()
+          const el = partAt(e.target, names)
+          choose(el ? [el] : [], el ? null : (e.target as Element).closest<HTMLElement>('button, a, label, summary, input, [role=button]'))
+        }}
+        onInputCapture={(e) => {
+          const id = live && partAt(e.target, names)?.dataset.w
+          if (id) onUse?.(id)
+        }}
+        onKeyDownCapture={(e) => {
+          if (live || e.key === 'Tab' || ((e.key === 'Enter' || e.key === ' ') && (e.target as Element).matches('button, a, summary'))) return
+          e.preventDefault()
+          e.stopPropagation()
+        }}
+      >
         {children}
       </div>
+      {!live && (
+        <div
+          className={'glasspane' + (locked ? '' : over ? ' hit' : tab ? ' tab' : '')}
+          ref={sheet}
+          onPointerMove={(e) => {
+            if (locked || e.pointerType !== 'mouse') return
+            const b = quiz ? null : control(e)
+            const to = b && meant?.(b) ? b : null
+            if (to !== lit.current) (lit.current?.removeAttribute('data-lit'), to?.setAttribute('data-lit', ''), (lit.current = to), setTab(!!to))
+            const id = b ? null : (at(e)[0]?.dataset.w ?? null)
+            if (id !== over) point(id)
+          }}
+          onPointerLeave={() => (lit.current?.removeAttribute('data-lit'), (lit.current = null), setTab(false), point(null))}
+          onClick={(e) => choose(at(e, !!quiz), control(e))}
+        />
+      )}
       <div className="over" aria-hidden="true">
         {marks.map(([id, kind, name]) => (
           <Mark key={kind + id} id={id} kind={kind} name={name} />
@@ -186,14 +330,11 @@ function Mark({ id, kind, name }: { id: string; kind: string; name?: string }) {
       const R = root.getBoundingClientRect()
       let next = 'none'
       if (e) {
-        const r = e.getBoundingClientRect()
-        let [x0, y0, x1, y1] = [r.left, r.top, r.right, r.bottom]
-        for (const c of clips) {
-          const q = c.getBoundingClientRect()
-          ;[x0, y0, x1, y1] = [Math.max(x0, q.left), Math.max(y0, q.top), Math.min(x1, q.right), Math.min(y1, q.bottom)]
-        }
-        if (x1 - x0 >= Math.min(4, r.width) && y1 - y0 >= Math.min(4, r.height)) {
-          if (e instanceof SVGPathElement && (e as unknown as HTMLElement).dataset.at === 'c') {
+        let { x0, y0, x1, y1, ok } = cut(e, clips)
+        if (ok) {
+          const line = e instanceof SVGPathElement && (e as unknown as HTMLElement).dataset.at === 'c'
+          mark.classList.toggle('line', line)
+          if (line) {
             // A line gets a small box halfway along it. The line itself lights up too.
             const m = (e as SVGPathElement).getScreenCTM()!
             const p = (e as SVGPathElement).getPointAtLength((e as SVGPathElement).getTotalLength() / 2)

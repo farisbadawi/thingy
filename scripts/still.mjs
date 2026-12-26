@@ -17,8 +17,10 @@ await Promise.all(
     let id
     while ((id = queue.shift())) {
       await p.goto(base + 'b/' + id)
-      await p.waitForSelector('.stage .scene [data-w]', { state: 'attached', timeout: 6000 }).catch(() => {})
-      await p.waitForTimeout(900)
+      await p.waitForFunction((id) => document.querySelector('.rail [aria-current]')?.getAttribute('href') === '#/b/' + id && document.querySelector('.stage .scene [data-w]'), id, { timeout: 8000 }).catch(() => {})
+      // Only in Try it does the scene react to being pressed.
+      await p.locator('.modes button').nth(1).click()
+      await p.waitForTimeout(700)
       const r = await p.evaluate(async () => {
         const [T, S] = [document.querySelector('.stage'), document.querySelector('.stage .scene')]
         const parts = () => [S.firstElementChild, ...S.querySelectorAll('[data-w]')].map((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y] })

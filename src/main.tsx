@@ -6,9 +6,9 @@ import '@fontsource-variable/jetbrains-mono'
 import './style.css'
 import './scenes.css'
 import { App } from './app'
-import { words } from './data'
+import { spots, words } from './data'
 
-void words()
+void words().then(spots)
 
 /** After an update, an open tab may ask for files that no longer exist. Offer a reload instead of a blank page. */
 class Net extends Component<{ children: ReactNode }, { bad: boolean }> {

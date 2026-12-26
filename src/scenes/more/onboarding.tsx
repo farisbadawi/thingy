@@ -32,7 +32,7 @@ export default function Onboarding({ sel }: SceneProps) {
   const alerts = past[2] === 'Done' || did.includes('Turn on reminders')
   const ticked = (j: string) => (j === 'Turn on reminders' ? alerts : did.includes(j))
   const setup = () => at !== 1 && at !== 2 && jump(1)
-  useWhen(sel, { welcome: () => jump(0), guest: () => jump(0), wizard: setup, dots: setup, skip: setup, personal: () => jump(1), disclosure: () => jump(1), priming: () => jump(2), sample: () => at < 3 && jump(4), coach: () => jump(3), tour: () => jump(3), checklist: () => jump(4), aha: () => (jump(4), wet || setDid([...did, 'Water Fern'])) }, true)
+  useWhen(sel, { welcome: () => jump(0), guest: () => jump(0), wizard: setup, dots: setup, skip: setup, personal: () => jump(1), disclosure: () => jump(1), priming: () => jump(2), sample: () => at < 3 && jump(4), coach: () => jump(3), tour: () => jump(3), checklist: () => jump(4), aha: () => (jump(4), wet || setDid([...did, 'Water Fern'])) })
   const plus = <Btn v="icon" aria-label="Add a plant" onClick={() => at === 4 && setDid([...new Set([...did, 'Add a plant'])])} style={{ position: 'relative', borderRadius: 99, background: 'var(--c)', color: 'var(--ci)', zIndex: at === 3 && !stop ? 2 : 0 }}><Plus size={20} /></Btn>
   const count = 1 + +did.includes('Add a plant')
   const lit = { position: 'absolute', borderRadius: 14, boxShadow: '0 0 0 600px rgba(8,10,14,.62)', pointerEvents: 'none', zIndex: 1 } as const

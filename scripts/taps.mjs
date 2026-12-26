@@ -1,4 +1,4 @@
-// Presses every toggle and checks that it stays the way the press left it: picking a word must not undo what a button just did.
+// Presses every toggle in Try it and checks that each press does something and stays that way.
 // It also picks every word from the list and checks that a part inside a scrolling box ends up in view.
 // Usage: PORT=5188 node scripts/taps.mjs [board ids, comma separated]
 import { chromium } from 'playwright'
@@ -16,7 +16,8 @@ await Promise.all(
     let id
     while ((id = ids.shift())) {
       await p.goto(base + 'b/' + id)
-      await p.waitForSelector('.stage .scene [data-w]', { state: 'attached' })
+      await p.waitForFunction((id) => document.querySelector('.rail [aria-current]')?.getAttribute('href') === '#/b/' + id && document.querySelector('.stage .scene [data-w]'), id, { timeout: 8000 })
+      await p.locator('.modes button').nth(1).click()
       await p.waitForTimeout(150)
       const r = await p.evaluate(async () => {
         const T = '[role=switch], [aria-pressed], input[type=checkbox]'
@@ -27,11 +28,8 @@ await Promise.all(
         for (let i = 0; i < S.querySelectorAll(T).length; i++) {
           const e = S.querySelectorAll(T)[i]
           const w = e?.closest('[data-w]')
-          if (!w || e.disabled || !e.checkVisibility()) continue
-          // Twice, because only one of the two directions can be undone. Each time from another word, so the press also changes the picked word.
+          if (!w || e.disabled || e.ariaDisabled === 'true' || !e.checkVisibility()) continue
           for (const _ of [1, 2]) {
-            ;[...document.querySelectorAll('.chips button')].find((c) => c.getAttribute('aria-pressed') !== 'true')?.click()
-            await wait(30)
             if (!e.isConnected) break
             const was = on(e)
             // One of several choices stays on when you press it again.
@@ -39,7 +37,9 @@ await Promise.all(
             e.click()
             n++
             await wait(40)
-            if (e.isConnected && on(e) === was) bad.push(`${was ? "(stays on) " : ""}pressing "${(e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 30)}" in ${w.dataset.w} changes nothing`)
+            // One of several choices stays on when you press it again, and that is right.
+            const choice = was && !e.matches('[role=switch], input') && [...S.querySelectorAll('[aria-pressed]')].some((o) => o !== e && o.className === e.className)
+            if (e.isConnected && on(e) === was && !choice) bad.push(`${was ? "(stays on) " : ""}pressing "${(e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 30)}" in ${w.dataset.w} changes nothing`)
           }
         }
         const seen = new Map()

@@ -24,7 +24,8 @@ await Promise.all(
         p.on('console', (m) => m.type() === 'error' && say(`${id} ${w}: ${m.text().slice(0, 200)}`))
         while ((id = queue.shift())) {
           await p.goto(base + 'b/' + id)
-          const ok = await p.locator('.stage .scene [data-w]').first().waitFor({ timeout: 6000, state: 'attached' }).then(() => 1, () => 0)
+          // The old board stays up until the new one is ready, so wait for the right one.
+          const ok = await p.waitForFunction((id) => document.querySelector('.rail [aria-current]')?.getAttribute('href') === '#/b/' + id && document.querySelector('.stage .scene [data-w]'), id, { timeout: 8000 }).then(() => 1, () => 0)
           if (!ok) { say(`${id} ${w}: no scene`); continue }
           await p.waitForTimeout(500)
           if (shots) await p.screenshot({ path: `${shots}/${id}-${w}.png` })

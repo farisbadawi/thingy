@@ -90,10 +90,17 @@ kbd { font: 500 12px/1 var(--mono); padding: 5px 8px; border-radius: 5px; backgr
 .btn.keep[aria-pressed='true'] svg { color: var(--ok); }
 
 /* ---------- The stage, and the outline that names a part ---------- */
-.stage { position: relative; display: grid; min-height: 460px; background: color-mix(in oklab, var(--c) 3.5%, var(--stage)); border-radius: 18px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; container: stage / inline-size; --ct: oklch(from var(--c) min(l, 0.5) c h); }
+.stage { --paper: color-mix(in oklab, var(--c) 3.5%, var(--stage)); position: relative; display: grid; min-height: 460px; background: var(--paper); border-radius: 18px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; container: stage / inline-size; --ct: oklch(from var(--c) min(l, 0.5) c h); }
 :root[data-theme='dark'] .stage, :root[data-theme='dark'] .mini { --ct: color-mix(in oklab, var(--c) 58%, white); }
 .scene { isolation: isolate; display: grid; justify-items: center; align-items: start; min-width: 0; padding: 40px 34px; animation: fade 160ms; }
 .scene > * { max-width: 100%; }
+/* A clear sheet over the picture. While it is there, nothing under it reacts. */
+.scene, .glasspane { grid-area: 1 / 1; }
+.glasspane { z-index: 1; }
+.glasspane.hit, .glasspane.tab { cursor: pointer; }
+.scene [data-lit] { outline: 2px solid var(--c); outline-offset: 2px; }
+.stage.quiz .glasspane { cursor: crosshair; }
+.over { z-index: 2; }
 @container stage (min-width: 700px) { .stage .scene > * { zoom: 1.16; } }
 .over { position: absolute; inset: 0; pointer-events: none; }
 .mark { position: absolute; left: 0; top: 0; z-index: 1; border-radius: 7px; box-shadow: 0 0 0 2.5px var(--c); animation: fade 120ms; }
@@ -105,9 +112,17 @@ kbd { font: 500 12px/1 var(--mono); padding: 5px 8px; border-radius: 5px; backgr
 .mark.hover { z-index: 2; box-shadow: 0 0 0 2px color-mix(in oklab, var(--c) 78%, transparent); background: color-mix(in oklab, var(--c) 9%, transparent); animation: none; }
 .mark.right { --c: var(--ok); --ci: var(--s1); background: color-mix(in oklab, var(--ok) 16%, transparent); z-index: 3; }
 .mark.wrong { --c: var(--bad); --ci: var(--s1); background: color-mix(in oklab, var(--bad) 12%, transparent); }
-.scene [data-hot] { cursor: pointer; }
 @keyframes fade { from { opacity: 0; } }
-.stage.quiz, .stage.quiz .scene * { cursor: crosshair; }
+@keyframes nope { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+/* Everything but the part you are reading about steps back. It comes forward again while you point around. */
+.mark.on::after, .mark.right::after { content: ''; position: absolute; inset: -2.5px; border-radius: 9px; box-shadow: 0 0 0 4000px color-mix(in oklab, var(--paper) 66%, transparent); transition: opacity 200ms; }
+.glasspane.hit ~ .over .mark.on::after { opacity: 0.45; }
+.mark.line::after { display: none; }
+/* The picture steps back while the question is not about clicking it. */
+.scene { transition: opacity 220ms; }
+.stage.rest .scene { opacity: 0.07; }
+.stage.rest .glasspane { cursor: default; }
+.mark b { z-index: 1; }
 
 /* ---------- Board page ---------- */
 .boardpage { display: grid; grid-template-columns: 232px minmax(0, 1fr) 380px; gap: 24px; padding: 4px 20px 20px; height: calc(100dvh - 64px); min-height: 640px; }
@@ -126,26 +141,39 @@ kbd { font: 500 12px/1 var(--mono); padding: 5px 8px; border-radius: 5px; backgr
 .fold a svg { flex: none; color: var(--ok); }
 .fold a[aria-current] svg { color: inherit; }
 .mid { display: flex; flex-direction: column; gap: 14px; min-width: 0; min-height: 0; }
-.mid .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; min-height: 60px; }
-.mid h1 { font-size: 34px; font-weight: 700; }
-.mid .head p { margin-top: 6px; color: var(--ink2); font-size: 17px; line-height: 1.3; }
+.mid .head { position: relative; min-height: 74px; container-type: inline-size; }
+.mid h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; min-height: 48px; padding-right: 262px; font-size: clamp(19px, calc((100cqw - 272px) / var(--n, 20) / 0.57), clamp(24px, 2.1vw, 34px)); font-weight: 700; }
+.mid .head p { margin-top: 4px; min-height: 1.3em; color: var(--ink2); font-size: 17px; line-height: 1.3; }
+.mid .head p[data-s] { font-weight: 600; color: var(--bad); }
+.mid .head p[data-s='ok'] { color: var(--ok); }
+.mid h1 mark { margin: 0; padding: 0 10px 3px; border-radius: 6px; background: var(--c); color: var(--ci); font-weight: inherit; animation: fade 200ms; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* Three ways to use a board. The one you are in is always lit. */
+.modes { position: absolute; right: 0; top: 0; display: flex; gap: 2px; padding: 4px; border-radius: 13px; background: color-mix(in oklab, var(--ink) 8%, transparent); }
+.modes button { min-height: 40px; padding: 0 16px 1px; border-radius: 9px; font-size: 16px; font-weight: 600; color: var(--ink2); white-space: nowrap; transition: background 160ms, color 160ms; }
+.modes button:hover { color: var(--ink); }
+.modes [data-nudge] { color: var(--ink); animation: nudge 900ms var(--out); }
+@keyframes nudge { 0%, 60% { background: var(--c); color: var(--ci); } }
+.modes button[aria-pressed='true'] { background: var(--s1); color: var(--ink); box-shadow: 0 1px 3px rgba(20, 24, 34, 0.18); }
+:root[data-theme='dark'] .modes button[aria-pressed='true'] { background: var(--s3); }
 .live { position: relative; display: flex; flex: 1; min-height: 0; }
 .live .stage { flex: 1; min-width: 0; min-height: 0; overflow: auto; scrollbar-width: thin; }
 .live .stage .over { inset: auto; left: 0; top: 0; width: 100%; height: 100%; }
-.tip { position: absolute; left: 50%; bottom: 14px; z-index: 3; translate: -50% 0; width: max-content; max-width: calc(100% - 24px); padding: 9px 15px 10px; border-radius: 10px; background: var(--ink); color: var(--bg); font-size: 16px; font-weight: 550; line-height: 1.35; pointer-events: none; animation: fade 300ms 500ms both; }
-.tip .touch { display: none; }
-@media (hover: none) { .tip .mouse { display: none; } .tip .touch { display: inline; } }
-.ask { position: absolute; left: 50%; bottom: 16px; translate: -50% 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; width: max-content; max-width: calc(100% - 24px); padding: 11px 16px; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: 17px; box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.6); }
-.ask:empty { display: none; }
-.ask b { font: 700 21px/1.1 var(--display); animation: fade 200ms; }
-.ask small { opacity: 0.66; font-variant-numeric: tabular-nums; }
-.ask em { flex-basis: 100%; text-align: center; font-style: normal; font-size: 15px; opacity: 0.85; }
-.ask .btn { min-height: 36px; background: color-mix(in oklab, var(--bg) 16%, transparent); box-shadow: none; color: inherit; }
-.ask .btn.main { background: var(--bg); color: var(--ink); }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+.four { position: absolute; inset: 0; z-index: 3; display: grid; align-content: center; justify-items: center; gap: 30px; padding: 24px; animation: fade 200ms; }
+.four p { max-width: 24em; font: 650 clamp(22px, 1.9vw, 29px)/1.28 var(--display); letter-spacing: -0.018em; text-align: center; text-wrap: balance; }
+.four div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(100%, 620px); }
+.four button { display: flex; align-items: center; gap: 13px; min-height: 60px; padding: 8px 16px 9px 14px; border-radius: 13px; background: var(--s1); box-shadow: 0 0 0 1px var(--line2), var(--lift); font-size: 18.5px; font-weight: 600; line-height: 1.2; text-align: left; transition: box-shadow 140ms, transform 160ms var(--out); }
+.four button:not(:disabled):hover { box-shadow: 0 0 0 2.5px var(--c); }
+.four button:not(:disabled):active { transform: scale(0.98); }
+.four button:disabled { cursor: default; color: var(--ink2); background: color-mix(in oklab, var(--bad) 12%, var(--s1)); box-shadow: 0 0 0 2px var(--bad); animation: nope 340ms; }
+.four kbd { display: grid; place-items: center; flex: none; width: 28px; height: 28px; padding: 0; font-size: 14px; }
+.four :disabled kbd { background: var(--bad); color: var(--s1); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { min-height: 34px; padding: 0 12px 1px; border-radius: 8px; font-size: 15.5px; font-weight: 550; color: var(--ink); background: color-mix(in oklab, var(--ink) 7%, transparent); transition: background 120ms, color 120ms; }
-.chips button.seen { color: var(--ink3); }
+/* The check mark sits on the corner, so a chip never gets wider and the rows never move. */
+.chips button { position: relative; }
+.chips svg { position: absolute; right: -4px; top: -5px; width: 15px; height: 15px; padding: 2.5px; border-radius: 99px; background: var(--ok); color: var(--s1); box-shadow: 0 0 0 2px var(--bg); }
+.chips[inert] { visibility: hidden; }
 .chips button:hover { background: color-mix(in oklab, var(--c) 18%, transparent); color: var(--ink); }
 .chips button[aria-pressed='true'] { background: var(--c); color: var(--ci); }
 .side { display: flex; flex-direction: column; min-height: 0; }
@@ -153,10 +181,28 @@ kbd { font: 500 12px/1 var(--mono); padding: 5px 8px; border-radius: 5px; backgr
 .steps { display: flex; align-items: center; gap: 12px; padding: 14px 6px 0; border-top: 1px solid var(--line); }
 .steps span { flex: 1; text-align: center; color: var(--ink2); font-size: 16px; font-variant-numeric: tabular-nums; }
 .steps .btn { min-height: 48px; }
-.steps .btn.main { min-width: 156px; }
+.steps .btn.main { min-width: 156px; margin-left: auto; }
 .card { animation: fade 140ms; }
 .card h2 { font-size: 38px; font-weight: 700; overflow-wrap: break-word; hyphens: auto; }
-.card .means { margin-top: 12px; font-size: 19px; line-height: 1.45; color: var(--ink); text-wrap: pretty; }
+/* The same name tag and outline as in the picture. */
+.tape h2 { width: fit-content; padding: 2px 14px 8px; background: var(--c); color: var(--ci); border-radius: 10px; }
+.tape h2:not(:last-child) { border-radius: 10px 10px 10px 0; }
+.tape p { padding: 11px 14px 12px; border: 2.5px solid var(--c); border-radius: 0 12px 12px 12px; font-size: 18px; font-weight: 550; line-height: 1.38; text-wrap: pretty; }
+.card .quiet { margin-top: 10px; color: var(--ink2); }
+.card > .btn { margin-top: 18px; }
+.card > .pips { margin: 4px 0 20px; }
+.used { margin-top: 22px; padding: 16px 18px 18px; background: var(--s1); border-radius: 14px; box-shadow: var(--lift); animation: fade 160ms; }
+.used b { font: 700 24px/1.15 var(--display); letter-spacing: -0.02em; }
+.used p { margin-top: 5px; line-height: 1.42; }
+.used .btn { margin-top: 13px; }
+.used.none { background: none; box-shadow: inset 0 0 0 1.5px var(--line2); color: var(--ink2); }
+.used.none p { margin: 0; }
+.again { margin: 16px -10px 0; }
+.again button { display: block; width: 100%; padding: 10px; border-radius: 10px; text-align: left; line-height: 1.35; }
+.again button:hover { background: color-mix(in oklab, var(--ink) 6%, transparent); }
+.again b { display: block; font: 700 20px/1.2 var(--display); letter-spacing: -0.015em; }
+.again span { color: var(--ink2); }
+.card .means { margin-top: 14px; font-size: 19px; line-height: 1.45; color: var(--ink); text-wrap: pretty; }
 .card h3 { margin-bottom: 6px; font: 600 15.5px/1.35 var(--sans); color: var(--ink2); }
 .say { margin-top: 20px; padding: 16px 18px 18px; background: var(--s1); border-radius: 14px; box-shadow: var(--lift); }
 .say blockquote { font-size: 19px; line-height: 1.42; text-wrap: pretty; }
@@ -302,15 +348,19 @@ dialog::backdrop { background: rgba(14, 16, 21, 0.46); animation: fade 160ms; }
   .making p a { margin-left: 0; }
   .wall { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .boardpage { display: flex; flex-direction: column; height: auto; min-height: 0; gap: 16px; padding: 6px 12px 110px; }
-  .mid .head { align-items: center; }
-  .mid h1 { font-size: 28px; }
+  .mid h1 { min-height: 40px; padding: 0; }
+  .modes { position: static; margin-top: 12px; }
+  .modes button { flex: 1; min-height: 44px; }
+  .mid h1 { font-size: clamp(21px, calc(100cqw / var(--n, 20) / 0.57), 28px); }
+  .mid[data-mode='test'] .head p { min-height: 2.6em; }
   .mid .head p { font-size: 16px; }
   .live { flex: none; }
   .live .stage { min-height: 400px; border-radius: 14px; overflow: hidden; }
-  .testwrap { padding-bottom: 84px; }
-  .ask { bottom: 0; }
   .scene { padding: 44px 14px 40px; }
-  .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px; padding: 0 12px 4px; scrollbar-width: none; }
+  .four { align-content: start; gap: 22px; padding: 34px 16px; }
+  .four p { font-size: 21px; }
+  .four button { gap: 10px; min-height: 58px; padding: 6px 10px 7px; font-size: 16.5px; }
+  .chips { flex-wrap: nowrap; overflow-x: auto; margin: -7px -12px 0; padding: 7px 12px 4px; scrollbar-width: none; }
   .chips button { flex: none; min-height: 40px; }
   .side { scroll-margin-top: 64px; }
   .read { overflow: visible; padding: 0 4px; }
@@ -321,7 +371,8 @@ dialog::backdrop { background: rgba(14, 16, 21, 0.46); animation: fade 160ms; }
   .dock > button:first-child { flex: 1; min-width: 0; text-align: left; }
   .dock b { display: block; font: 700 18px/1.2 var(--display); letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ct); }
   .dock span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 2.6em; font-size: 15px; line-height: 1.3; color: var(--ink2); }
-  .dock .btn { width: 52px; min-height: 52px; padding: 0; flex: none; }
+  .dock .btn { min-height: 52px; padding: 0 15px; flex: none; }
+  .dock .btn.arrow { width: 52px; padding: 0; }
   .finder { margin-top: 10px; height: calc(100dvh - 90px); }
   .finder input { font-size: 18px; }
 }

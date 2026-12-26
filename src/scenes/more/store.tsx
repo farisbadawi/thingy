@@ -50,7 +50,7 @@ export default function Store({ sel }: SceneProps) {
   const step = (id: string, by: number) => setCart((l) => l.map((i) => (i.id === id ? { ...i, n: i.n + by } : i)).filter((i) => i.n > 0))
   const full = () => (cart.length ? setOpen(true) : add(size || 41))
   const page = () => (setOpen(false), setView('one'))
-  useWhen(sel, { listing: () => (setOpen(false), setView('all')), detail: page, swatch: page, variantpick: page, soldout: page, sku: page, upsell: page, addcart: page, compareat: () => (page(), shoe.was || setWhich(0)), stock: () => (page(), setSize(41), setNote('')), cart: full, lineitem: full, freeship: full, promo: full, crosssell: full }, true)
+  useWhen(sel, { listing: () => (setOpen(false), setView('all')), detail: page, swatch: page, variantpick: page, soldout: page, sku: page, upsell: page, addcart: page, compareat: () => (page(), shoe.was || setWhich(0)), stock: () => (page(), setSize(41), setNote('')), cart: full, lineitem: full, freeship: full, promo: full, crosssell: full })
   const sum = cart.reduce((s, i) => s + i.p * i.n, 0)
   const cut = off === 1 ? Math.round(sum * 10) / 100 : 0
   const count = cart.reduce((s, i) => s + i.n, 0)

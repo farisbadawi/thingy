@@ -62,7 +62,7 @@ export default function Search({ sel }: SceneProps) {
   const shut = () => setOpen(false)
   const full = () => (setOpen(false), !list.length && (setQ('city'), clear()))
   const none = () => (setOpen(false), list.length && setQ('crago'))
-  useWhen(sel, { typeahead: () => (!(q && drop.length) && setQ('ci'), setOpen(true)), recent: () => (setQ(''), setOpen(true)), clearx: () => !q && setQ('city'), applied: () => (shut(), !on.length && setPrices(['$100 to $400'])), count: shut, sortby: shut, highlight: () => (full(), !q && setQ('city')), snippet: full, relevance: full, noresults: none, didyou: none }, true)
+  useWhen(sel, { typeahead: () => (!(q && drop.length) && setQ('ci'), setOpen(true)), recent: () => (setQ(''), setOpen(true)), clearx: () => !q && setQ('city'), applied: () => (shut(), !on.length && setPrices(['$100 to $400'])), count: shut, sortby: shut, highlight: () => (full(), !q && setQ('city')), snippet: full, relevance: full, noresults: none, didyou: none })
   const facet = (title: string, of: string[], ok: (x: (typeof ITEMS)[0], v: string) => boolean, w?: string) => (
     <Col g={2} data-w={w} data-at="bl">
       <Tx b s={14}>{title}</Tx>

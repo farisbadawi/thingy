@@ -59,7 +59,7 @@ export default function Media({ sel }: SceneProps) {
   }
   const shut = () => setBig(null)
   const open = () => setBig((b) => b ?? 0)
-  useWhen(sel, { poster: () => (shut(), setOn(false), setT(0), setFresh(true)), captrack: () => (shut(), setFresh(false), setCc(true)), blurup: () => (shut(), clearInterval(load.current), setReady(2)), lightbox: open, figcap: open, gallery: shut, controls: shut, scrubber: shut, buffer: shut, speed: shut, crop: shut, focalpt: shut, ratio: shut, srcset: shut }, true)
+  useWhen(sel, { poster: () => (shut(), setOn(false), setT(0), setFresh(true)), captrack: () => (shut(), setFresh(false), setCc(true)), blurup: () => (shut(), clearInterval(load.current), setReady(2)), lightbox: open, figcap: open, gallery: shut, controls: shut, scrubber: shut, buffer: shut, speed: shut, crop: shut, focalpt: shut, ratio: shut, srcset: shut })
   // The clay grows from a lump into a bowl as the time passes.
   const p = Math.min(1, t / 17)
   const [w, h] = [34 + 30 * p, 18 + 52 * p]

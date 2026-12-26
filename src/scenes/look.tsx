@@ -122,22 +122,20 @@ function Grid({ sel }: SceneProps) {
   return (
     <Col g={14} style={{ width: 'min(100%, 560px)' }}>
       <Row j="space-between">
-        <Tx b data-w="viewport" data-at="r">
-          {w}px wide
-        </Tx>
+        <Tx b>{w}px wide</Tx>
         <Tx data-w="responsive" data-at="l" style={{ color: 'var(--ct)', fontWeight: 650 }}>
           {['', 'Phone: one column', 'Tablet: two columns', 'Laptop: three columns'][n]}
         </Tx>
       </Row>
       <div style={{ height: 282, display: 'flex', justifyContent: 'center' }}>
-        <div data-w="container" data-at="tl" style={{ position: 'relative', width: `${(w / 1200) * 100}%`, minWidth: 136, padding: 12, borderRadius: 12, background: 'var(--s1)', boxShadow: '0 0 0 2px var(--ink), var(--lift)', transition: 'width 120ms linear' }}>
+        <div data-w="viewport" style={{ position: 'relative', width: `${(w / 1200) * 100}%`, minWidth: 136, padding: 12, borderRadius: 12, background: 'var(--s1)', boxShadow: '0 0 0 2px var(--ink), var(--lift)', transition: 'width 120ms linear' }}>
           <div style={{ position: 'absolute', inset: 12, display: 'grid', gridTemplateColumns: `repeat(${n}, 1fr)`, gap: 12, pointerEvents: 'none' }}>
             {Array.from({ length: n }, (_, i) => (
               <i key={i} data-w={i === 0 ? 'columns' : undefined} data-at="b" style={{ background: tint(10) }} />
             ))}
           </div>
           {n > 1 && <i data-w="gutter" data-at="b" style={{ position: 'absolute', bottom: 12, height: 40, width: 12, left: `calc(12px + (100% - 24px - ${(n - 1) * 12}px) / ${n})` }} />}
-          <div style={{ position: 'relative', display: 'grid', gridTemplateColumns: `repeat(${n}, 1fr)`, gap: 12 }}>
+          <div data-w="container" style={{ position: 'relative', display: 'grid', gridTemplateColumns: `repeat(${n}, 1fr)`, gap: 12 }}>
             <div data-w="span" data-at="tr" style={{ gridColumn: n > 1 ? 'span 2' : undefined, height: 78, borderRadius: 8, background: 'var(--c)', display: 'grid', placeItems: 'center', color: 'var(--ci)', fontWeight: 650 }}>{n > 1 ? 'Two columns wide' : 'One'}</div>
             <div data-w="ratio" data-at="r" style={{ height: n === 1 ? 50 : 78 }}>
               <Pic k={2} style={{ height: '100%', borderRadius: 8 }} />

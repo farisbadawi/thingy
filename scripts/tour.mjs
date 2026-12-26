@@ -48,8 +48,10 @@ const wander = async (w) => {
   while (Date.now() < end) {
     await p.evaluate((h) => (location.hash = h), links[Math.floor(Math.random() * links.length)])
     await p.waitForTimeout(60 + Math.random() * 500)
-    // Press something on the board, then leave while it may still be moving.
+    // Press something in one of the three modes, then leave while it may still be moving.
     await p.evaluate(() => {
+      const m = document.querySelectorAll('.modes button')
+      m[Math.floor(Math.random() * m.length)]?.click()
       const l = [...document.querySelectorAll('.scene button:not(:disabled)')]
       l[Math.floor(Math.random() * l.length)]?.click()
     })

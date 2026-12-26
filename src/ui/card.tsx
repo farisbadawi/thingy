@@ -57,12 +57,19 @@ export function KeepBtn({ w }: { w: Word }) {
     </button>
   )
 }
-export function WordCard({ w, d, onOpen }: { w: Word; d: Dict; onOpen: (w: Word) => void }) {
+/** The name and the outline look the same here as on the part itself, so you can see at once what the card is about. */
+export const Tape = ({ w, look }: { w: Word; look?: string }) => (
+  <div className="tape">
+    <h2>{w.name}</h2>
+    {look && <p>{look.replace('~', '')}</p>}
+  </div>
+)
+export function WordCard({ w, d, look, onOpen }: { w: Word; d: Dict; look?: string; onOpen: (w: Word) => void }) {
   const mix = d.mix[w.key]
   const twins = d.twins(w)
   return (
     <article className="card" key={w.key}>
-      <h2>{w.name}</h2>
+      <Tape w={w} look={look} />
       <p className="means">{w.means}</p>
       <div className="say">
         <h3>Say this to your agent</h3>

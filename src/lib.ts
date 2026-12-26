@@ -4,8 +4,6 @@ import { useEffect, useLayoutEffect, useState, useSyncExternalStore, useTransiti
 const read = () => location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent)
 let route = typeof location === 'undefined' ? [''] : read()
 const subs = new Set<() => void>()
-/** The word of the part that was just pressed inside a scene, and whether it was a real control such as a button. */
-export const tap: { id: string | null; ctl: boolean } = { id: null, ctl: false }
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** Each page in the browser history gets a number, so Back and Forward return to the exact place you left. */
@@ -51,7 +49,7 @@ export const mark = (path: string) => {
 }
 
 /* ---------- What you have seen, saved and learned. Lives in this browser only. ---------- */
-export type Saved = { seen: Record<string, 1>; kept: string[]; box: Record<string, number>; theme?: 'light' | 'dark'; sound?: boolean; best?: number; known?: 1 }
+export type Saved = { seen: Record<string, 1>; kept: string[]; box: Record<string, number>; theme?: 'light' | 'dark'; sound?: boolean; best?: number }
 const KEY = 'thingy:v1'
 const load = (): Saved => {
   try {

@@ -1,12 +1,12 @@
 import { Suspense, startTransition, use, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Check, X } from 'lucide-react'
-import { bare, words, type Dict, type Word } from '../data'
+import { flat, spots, words, type Dict, type Word } from '../data'
 import { FIELDS } from '../data/fields'
 import { terms } from '../data/search'
 import { calm, store, tick, useStore } from '../lib'
 import { fetchScene, roomOf, sceneOf } from '../scenes'
-import { Stage } from '../ui/stage'
-import { grade, shuffle } from './board'
+import { Stage, clickable } from '../ui/stage'
+import { choices, grade, shuffle, veiled } from './board'
 
 const ROUND = 10
 type Kind = 'name' | 'point' | 'means'
@@ -28,10 +28,7 @@ function deal(d: Dict, field: string): Card[] {
   }
   const kinds: Kind[] = ['name', 'means', 'point', 'name', 'means', 'point', 'name', 'means', 'point', 'name']
   return shuffle(out).map((w, i) => {
-    const alike = (d.mix[w.key] ?? []).map(([o]) => o)
-    const near = shuffle(d.on[w.board.id].filter((o) => o !== w && !alike.includes(o)))
-    const others = [...new Map([...alike, ...near].filter((o) => bare(o.name) !== bare(w.name)).map((o) => [bare(o.name), o])).values()].slice(0, 3)
-    return { w, kind: kinds[i % kinds.length], options: shuffle([w, ...others]) }
+    return { w, kind: kinds[i % kinds.length], options: choices(d, w) }
   })
 }
 
@@ -40,7 +37,6 @@ const hint = (w: Word) => {
   const own = terms(w.name)
   return w.aka.find((a) => a.split(' ').length > 1 && !terms(a).some((t) => own.includes(t)))
 }
-const flat = (s: string) => ` ${s.toLowerCase().replace(/[^a-z0-9]+/g, ' ')} `
 
 const ready = (b: HTMLButtonElement | null) => {
   if (!b) return
@@ -131,6 +127,7 @@ function Question({ card, d, onAnswer, onNext, last }: { card: Card; d: Dict; on
   useLayoutEffect(() => void window.scrollTo(0, 0), [])
   const [tried, setTried] = useState(false)
   const Scene = sceneOf(w.board)
+  const look = use(spots())[w.board.id]?.[w.id]
   const list = d.on[w.board.id]
   const names = useMemo(() => Object.fromEntries(list.map((x) => [x.id, x.id === w.id && !got && kind === 'name' ? '?' : x.name])), [list, w, got, kind])
   const ok = got === w
@@ -156,9 +153,11 @@ function Question({ card, d, onAnswer, onNext, last }: { card: Card; d: Dict; on
   // If the answer is written on the part itself, ask about its meaning instead.
   useLayoutEffect(() => {
     if (kind === 'means') return
+    // A part that only shows after a press cannot be clicked, so do not ask for it.
+    if (kind === 'point' && !got && (look?.startsWith('~') || !clickable(box.current, names).has(w.id))) return setKind('means')
     const text = [...(box.current?.querySelectorAll(`[data-w="${w.id}"]`) ?? [])].map((e) => e.textContent).join(' ')
     if (text.length < 200 && flat(text).includes(flat(w.name.replace(/\s*\(.*\)/, '')))) setKind('means')
-  }, [kind, w])
+  }, [kind, w, got])
   const nick = hint(w)
   // On a phone the scene can be tall, so bring the part in question into view.
   const show = got || kind === 'name'
@@ -181,12 +180,12 @@ function Question({ card, d, onAnswer, onNext, last }: { card: Card; d: Dict; on
         {kind === 'means' && (
           <>
             <h2>{nick ? `Someone says “${nick}”. What is the real word?` : 'Which word fits this?'}</h2>
-            {!nick && <p className="hint">{w.means}</p>}
+            {!nick && <p className="hint">{veiled(w)}</p>}
           </>
         )}
         {kind === 'point' && (
           <h2>
-            Click the <mark>{w.name.replace(/\s*\(.*\)/, '')}</mark>
+            Find <mark>{w.name.replace(/\s*\(.*\)/, '')}</mark>
           </h2>
         )}
         {kind !== 'point' && (
@@ -201,13 +200,14 @@ function Question({ card, d, onAnswer, onNext, last }: { card: Card; d: Dict; on
             ))}
           </ol>
         )}
-        {kind === 'point' && !got && <p className="hint">Click the part in the picture. It has {list.length} named parts.</p>}
+        {kind === 'point' && !got && <p className="hint">Click it in the picture.</p>}
         {got && (
           <div className="why" role="status">
             <h3 data-s={ok ? 'ok' : 'bad'}>{ok ? 'Right.' : `That is ${kind === 'point' ? '' : 'something else. '}${kind === 'point' ? got.name + '.' : ''}`}</h3>
             <p>
               <b>{w.name}</b>: {w.means}
             </p>
+            {look && <p>In the picture: {look.replace('~', '')}</p>}
             {got !== w && (
               <p>
                 <b>{got.name}</b>: {got.means}

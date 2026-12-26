@@ -54,7 +54,7 @@ export default function Pickers({ sel }: SceneProps) {
   const refuse = (t: string) => (setBad(t), setFile(null), clearInterval(timer.current))
   const bike = () => setPane('bike')
   const need = () => (bike(), file || send())
-  useWhen(sel, { datepicker: () => setPane('when'), daterange: () => (setPane('when'), setMany(true), days[0] === days[1] && (setM(0), setDays([15, 18]))), blocked: () => setPane('when'), timepicker: () => setPane('when'), otp: () => setPane('when'), dropzone: bike, filelimit: bike, uploadbar: need, filepreview: need, combobox: bike, taginput: bike, colorpicker: bike, stars: bike }, true)
+  useWhen(sel, { datepicker: () => setPane('when'), daterange: () => (setPane('when'), setMany(true), days[0] === days[1] && (setM(0), setDays([15, 18]))), blocked: () => setPane('when'), timepicker: () => setPane('when'), otp: () => setPane('when'), dropzone: bike, filelimit: bike, uploadbar: need, filepreview: need, combobox: bike, taginput: bike, colorpicker: bike, stars: bike })
   const first = (MONTHS[m].getDay() + 6) % 7
   const last = new Date(2027, 6 + m, 0).getDate()
   const weeks = [0, 1, 2, 3, 4].map((w) => [0, 1, 2, 3, 4, 5, 6].map((d) => w * 7 + d - first + 1))

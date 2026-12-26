@@ -7,6 +7,8 @@ export type Dict = { all: Word[]; by: Record<string, Word>; on: Record<string, W
 /** These names mean different things in different places. Every other shared name is one thing shown on two boards. */
 export const HOMONYMS = new Set('index select transaction transform container trace loop wireframe contrast element key class export component tag swap gutter breakpoint overflow saturation frame token prompt role memory label command flag repository commit branch header track step filter regression layer action trigger allowlist minimap checkpoint mask regression'.split(' ').concat('status bar', 'default value', 'split screen', 'false positive', 'permission prompt', 'quick action', 'slash command'))
 export const bare = (name: string) => name.replace(/\s*\(.*\)/, '').toLowerCase()
+/** Lower case words with one space around each, so labels can be compared. */
+export const flat = (s: string) => ` ${s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `
 const list = (t: string) => t.split(';').map((s) => s.trim()).filter(Boolean)
 /** One word per line: id | name | meaning | sentence for your agent | what people call it; second name | what else to decide; second thing (optional) */
 export function parse(board: Board, text: string): Word[] {
@@ -47,4 +49,23 @@ export const words = (): Promise<Dict> =>
     const d = build(w.default, m.default + w.mixes, x.default)
     Object.assign(wait!, { status: 'fulfilled', value: d })
     return d
+  }))
+
+/** What to look at in the picture for each word: spot[board][word]. Lines are `word: what you see`, under a `# board` line. */
+export type Spots = Record<string, Record<string, string>>
+export function readSpots(text: string): Spots {
+  const out: Spots = {}
+  let at: Record<string, string> = {}
+  for (const line of text.split('\n')) {
+    if (line.startsWith('# ')) at = out[line.slice(2).trim()] = {}
+    else if (line.trim()) at[line.slice(0, line.indexOf(':'))] = line.slice(line.indexOf(':') + 1).trim()
+  }
+  return out
+}
+let spotted: (Promise<Spots> & { status?: string; value?: Spots }) | null = null
+export const spots = (): Promise<Spots> =>
+  (spotted ??= import('./spots').then((m) => {
+    const value = readSpots(m.default)
+    Object.assign(spotted!, { status: 'fulfilled', value })
+    return value
   }))

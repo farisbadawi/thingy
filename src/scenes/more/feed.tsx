@@ -41,7 +41,7 @@ export default function Feed({ sel }: SceneProps) {
   const last = useRef<HTMLDivElement>(null)
   const shut = () => (setMenu(''), setDm(false))
   const wrenUp = () => (shut(), setHid((h) => h.filter((x) => x !== 'a')))
-  useWhen(sel, { report: () => (setDm(false), setMenu('a')), dm: () => (setMenu(''), setDm(true)), moderation: () => (shut(), setPeek(false)), newposts: () => setExtra(false), post: wrenUp, mention: wrenUp, hashtag: wrenUp, handle: wrenUp, verified: wrenUp, follow: wrenUp, reaction: wrenUp, repost: wrenUp, replythread: shut }, true)
+  useWhen(sel, { report: () => (setDm(false), setMenu('a')), dm: () => (setMenu(''), setDm(true)), moderation: () => (shut(), setPeek(false)), newposts: () => setExtra(false), post: wrenUp, mention: wrenUp, hashtag: wrenUp, handle: wrenUp, verified: wrenUp, follow: wrenUp, reaction: wrenUp, repost: wrenUp, replythread: shut })
   const list = [...(extra ? [NEW] : []), ...POSTS].sort((a, b) => (tab === 'new' ? a.min - b.min : 0))
   const flip = (l: string[], set: (v: string[]) => void, id: string) => set(l.includes(id) ? l.filter((x) => x !== id) : [...l, id])
   const rich = (t: string, first: boolean): ReactNode => t.split(/([@#]\w+)/).map((x, i) => (i % 2 ? <b key={i} data-w={first ? (x[0] === '@' ? 'mention' : 'hashtag') : undefined} data-at={x[0] === '@' ? 't' : 'r'} style={{ fontWeight: 600, color: 'var(--ct)' }}>{x}</b> : x))

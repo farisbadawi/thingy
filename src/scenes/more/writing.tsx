@@ -106,7 +106,7 @@ export default function Writing({ sel }: SceneProps) {
   const fresh = () => (setOld(null), setPast(false), setNote(null), setDoc(DOC), setTurn((t) => t + 1))
   const tidy = () => (setOld(null), setPast(false), setLine((l) => (l[0] === '/' ? '' : l)))
   const back = (q: string) => () => (tidy(), page.current?.querySelector(q) || fresh())
-  useWhen(sel, { selection: back('.wr-sel'), bubble: () => (tidy(), pick || fresh()), suggest: back('.wr-s'), comment: back('.wr-c'), livecursor: back('.wr-u'), slash: () => (setOld(null), setPast(false), setLine('/')), caret: tidy, history: () => setPast(true) }, true)
+  useWhen(sel, { selection: back('.wr-sel'), bubble: () => (tidy(), pick || fresh()), suggest: back('.wr-s'), comment: back('.wr-c'), livecursor: back('.wr-u'), slash: () => (setOld(null), setPast(false), setLine('/')), caret: tidy, history: () => setPast(true) })
   const menu = line[0] === '/' ? MENU.filter((m) => m[1].toLowerCase().startsWith(line.slice(1).toLowerCase())) : []
   const choose = (k: Kind) => (setKind(k), setLine(''), setAt(0), typing.current?.focus())
   const enter = () => {

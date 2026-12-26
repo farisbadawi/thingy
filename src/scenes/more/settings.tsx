@@ -43,7 +43,7 @@ export default function Settings({ sel }: SceneProps) {
   const change = () => (setTab('General'), !off.length && setNow({ ...kept, week: kept.week === 'Sunday' ? 'Monday' : 'Sunday' }))
   const general = () => setTab('General')
   const dev = () => setTab('Developer')
-  useWhen(sel, { preference: general, followsys: general, resetdef: general, dirty: change, savebar: change, discard: change, autosave: () => (setTab('Alerts'), saved === null && setSaved(0)), notifgrid: () => setTab('Alerts'), apikey: dev, masked: () => (dev(), setShown(false)), copybtn: dev, rotate: dev, danger: () => setTab('Delete'), typeconfirm: () => (setTab('Delete'), setGone(false)) }, true)
+  useWhen(sel, { preference: general, followsys: general, resetdef: general, dirty: change, savebar: change, discard: change, autosave: () => (setTab('Alerts'), saved === null && setSaved(0)), notifgrid: () => setTab('Alerts'), apikey: dev, masked: () => (dev(), setShown(false)), copybtn: dev, rotate: dev, danger: () => setTab('Delete'), typeconfirm: () => (setTab('Delete'), setGone(false)) })
   const dot = (k: keyof typeof FIRST) => off.includes(k) && <i data-w={k === off[0] ? 'dirty' : undefined} data-at="t" title="Changed, not saved" style={{ width: 9, height: 9, borderRadius: 9, background: 'var(--c)' }} />
   const flip = (i: number) => (setGrid(grid.map((v, n) => (n === i ? !v : v))), setSaved(Math.floor(i / 2)))
   const secret = shown ? KEYS[key] : '•'.repeat(16) + KEYS[key].slice(-4)

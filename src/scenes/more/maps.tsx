@@ -86,7 +86,7 @@ export default function Maps({ sel }: SceneProps) {
     if (hit) (setText(hit[0]), setOpen(null), setDot(null), fly(...at(hit[1], hit[2]), 16))
   }
   const spot = () => (setHere(true), setAsking(false), setOpen(null), setDot(null), fly(...at(...YOU), 16))
-  useWhen(sel, { cluster: () => v.z > 15 && fit(), marker: () => setOpen(null), popup: () => open ?? see(3), tile: () => setTiles(true), layer: () => setBikes(true), accuracy: spot, routeline: () => way ?? lead(4), geofence: () => fly(...FENCE, 15) }, true)
+  useWhen(sel, { cluster: () => v.z > 15 && fit(), marker: () => setOpen(null), popup: () => open ?? see(3), tile: () => setTiles(true), layer: () => setBikes(true), accuracy: spot, routeline: () => way ?? lead(4), geofence: () => fly(...FENCE, 15) })
   const drags = (e: React.PointerEvent) => {
     if ((e.target as Element).closest('button, input, .bx')) return
     const el = map.current!
