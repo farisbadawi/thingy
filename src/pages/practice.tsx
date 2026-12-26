@@ -128,7 +128,7 @@ function Question({ card, d, onAnswer, onNext, last }: { card: Card; d: Dict; on
   const { w, options } = card
   const [kind, setKind] = useState(card.kind)
   const [got, setGot] = useState<Word | null>(null)
-  useLayoutEffect(() => window.scrollTo(0, 0), [])
+  useLayoutEffect(() => void window.scrollTo(0, 0), [])
   const [tried, setTried] = useState(false)
   const Scene = sceneOf(w.board)
   const list = d.on[w.board.id]

@@ -37,13 +37,15 @@ function Easing({ sel }: SceneProps) {
     const t0 = performance.now()
     let id = 0
     const step = (now: number) => {
+      // The page can remove this scene one frame before the cleanup below runs.
+      if (!a.current || !b.current || !dot.current) return
       let t = Math.max(0, Math.min(1, (now - t0 - wait) / ms))
       if (jank) t = Math.floor(t * 7) / 7
       const y = pts[Math.round(t * N)]
-      a.current!.style.left = `calc(${y * 86}% )`
-      b.current!.style.left = `calc(${t * 86}% )`
-      dot.current!.setAttribute('cx', String(20 + t * 210))
-      dot.current!.setAttribute('cy', String(140 - y * 100))
+      a.current.style.left = `calc(${y * 86}% )`
+      b.current.style.left = `calc(${t * 86}% )`
+      dot.current.setAttribute('cx', String(20 + t * 210))
+      dot.current.setAttribute('cy', String(140 - y * 100))
       if (now - t0 < wait + ms + 60) id = requestAnimationFrame(step)
     }
     id = requestAnimationFrame(step)
